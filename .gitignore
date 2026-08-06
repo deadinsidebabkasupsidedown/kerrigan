@@ -1,0 +1,11 @@
+# Per-project generated state — never part of this skill's own version history.
+# An `update` pulls SKILL.md/scripts/reference here without touching any of these;
+# each installed project accumulates its own copy of every file below.
+BACKLOG.md
+DELEGATE_LOG.md
+RESEARCH_LOG.md
+ROLE_MATRIX.md
+TASK_MAP.md
+COMPETENCY_GRAPH.md
+PROJECT_MAP.md
+SKILL_TRAITS.md
