@@ -1,31 +1,45 @@
 ---
 name: kerrigan
-description: Kanban-style backlog management, swarm orchestration, agent-roster management, and documentation research. Triggers on `/kerrigan init` (first-run bootstrap — maps the project's docs/roster/history without overwriting any of them), `/kerrigan backlog` (prints the compact pending-work list), `/kerrigan audit` (general audit that re-sorts BACKLOG.md), `/kerrigan helicopter` (birds-eye snapshot — role matrix + task-relationship model), `/kerrigan regroup` (rebalances the roster against the latest helicopter snapshot), `/kerrigan evolve` (reconciles this skill's own behavior against every other installed skill, marking redundant capability), `/kerrigan spawn <description>` (adds a new, clearly-scoped agent to the roster), `/kerrigan metamorphose` (rebuilds the roster from a tag cloud extracted across every current agent), `/kerrigan divide [role]` (writes the lazily-consulted role-fission graph), `/kerrigan decompose <item>` (breaks one task into atomic steps or a user questionnaire), `/kerrigan mvp <feature description>` (scopes a minimal viable configuration plus a brief roadmap), `/kerrigan orchestrate [description]` (swarm-executes selected tasks), `/kerrigan delegate <task>` (routes + files + executes one task end to end), `/kerrigan research <topic>` (swarm-researches a topic into a doc), and `/kerrigan summarize` (rebuilds the docs navigation head-file). Use whenever the user asks "what's left", wants the project mapped for the first time, wants the backlog reviewed, wants a birds-eye snapshot, wants the roster reconciled against other skills or rebuilt from its actual competencies, wants a new agent added, wants a big task broken down, wants an MVP scoped, wants several tasks worked in parallel, wants one task handed off, wants a topic researched, or wants the docs made navigable again.
+description: Kanban-style backlog management, swarm orchestration, agent-roster management, documentation research, and light automation. Triggers on `/kerrigan init` (first-run bootstrap — maps the project's docs/roster/history without overwriting any of them), `/kerrigan backlog` (prints the compact pending-work list), `/kerrigan audit` (general audit that re-sorts BACKLOG.md), `/kerrigan helicopter` (birds-eye snapshot — role matrix + task-relationship model), `/kerrigan regroup` (rebalances the roster against the latest helicopter snapshot), `/kerrigan evolve` (reconciles this skill's own behavior against every other installed skill, marking redundant capability), `/kerrigan spawn <description>` (adds a new, clearly-scoped agent to the roster), `/kerrigan metamorphose` (rebuilds the roster from a tag cloud extracted across every current agent), `/kerrigan divide [role]` (writes the lazily-consulted role-fission graph), `/kerrigan decompose <item>` (breaks one task into atomic steps or a user questionnaire), `/kerrigan mvp <feature description>` (scopes a minimal viable configuration plus a brief roadmap), `/kerrigan orchestrate [description]` (swarm-executes selected tasks), `/kerrigan delegate <task>` (routes + files + executes one task end to end), `/kerrigan research <topic>` (swarm-researches a topic into a doc), `/kerrigan summarize` (rebuilds the docs navigation head-file), `/kerrigan routinize <description>` (auto-generates a local script for a repeated mechanical operation, removing the model from the loop for it going forward), and `/kerrigan vibe <idea>` (autonomous meta-orchestrator chaining research → mvp → decompose → spawn → audit to take an abstract idea to 100% build-ready). Use whenever the user asks "what's left", wants the project mapped for the first time, wants the backlog reviewed, wants a birds-eye snapshot, wants the roster reconciled against other skills or rebuilt from its actual competencies, wants a new agent added, wants a big task broken down, wants an MVP scoped, wants several tasks worked in parallel, wants one task handed off, wants a topic researched, wants the docs made navigable again, wants a repeated manual operation turned into a script, or wants a raw idea driven end to end to buildable.
 user-invocable: true
-argument-hint: "init | backlog | audit | helicopter | regroup | evolve | spawn <description> | metamorphose | divide [role] | decompose <item> | mvp <feature description> | orchestrate [free-text description] | delegate <task> | research <topic> | summarize"
+argument-hint: "init | backlog | audit | helicopter | regroup | evolve | spawn <description> | metamorphose | divide [role] | decompose <item> | mvp <feature description> | orchestrate [free-text description] | delegate <task> | research <topic> | summarize | routinize <description> | vibe <idea>"
 ---
 
-Fifteen subcommands, in five groups:
+Seventeen subcommands, in seven groups:
 
-- **Setup** — `init` (first-run bootstrap: maps the project without overwriting any of its docs).
-- **Status/analysis** — `backlog` (status check), `audit` (analyze & reformat `BACKLOG.md`),
-  `helicopter` (birds-eye project snapshot → role matrix + task-relationship model), `regroup`
-  (rebalance the roster's competency matrix against the latest helicopter snapshot).
+- **Setup** — `init` (first-run bootstrap: maps the project without overwriting any of its docs;
+  scanning is offloaded to `kerrigan-init.sh`, synthesis runs on the `haiku` tier).
+- **Status/analysis** — `backlog` (status check, no model call at all), `audit` (analyze & reformat
+  `BACKLOG.md`, dispatched with headers + diffs instead of full files), `helicopter` (birds-eye
+  project snapshot → role matrix + task-relationship model, written as YAML), `regroup` (rebalance
+  the roster's competency matrix against the latest helicopter snapshot; reads the competency graph
+  lazily, only when a split candidate actually surfaces).
 - **Self-management** — `evolve` (reconcile this skill's own behavior against every other
-  installed skill, so it stops covering ground something else already owns).
-- **Roster management** — `spawn` (add a clearly-scoped agent to the roster), `metamorphose`
-  (rebuild the whole roster from a tag cloud extracted across every current agent), `divide`
-  (write the lazily-consulted role-fission graph).
-- **Task planning** — `decompose` (break one task into atomic steps or a user questionnaire),
-  `mvp` (scope a minimal viable configuration + brief roadmap for a fed-in feature description).
-- **Execution & knowledge** — `orchestrate` (swarm-execute selected tasks), `delegate` (route +
-  file + execute one task end to end), `research` (swarm-research a topic into a doc),
-  `summarize` (rebuild the docs navigation head-file).
+  installed skill, so it stops covering ground something else already owns — reads only their
+  frontmatter).
+- **Roster management** — `spawn` (add a clearly-scoped agent to the roster, templated via
+  `kerrigan-spawn.sh`), `metamorphose` (rebuild the whole roster from a tag cloud extracted
+  mechanically via `Grep`/`Bash` before any model pass), `divide` (write the lazily-consulted,
+  YAML-formatted role-fission graph).
+- **Task planning** — `decompose` (break one task into a strict JSON pool of atomic steps, or a
+  user questionnaire), `mvp` (scope a minimal viable configuration + brief roadmap, dispatched with
+  only the Non-goals table + `## Next`, not the full doc set).
+- **Execution & knowledge** — `orchestrate` (swarm-execute selected tasks; reconciles via
+  `kerrigan-reconcile.sh` first and only escalates to a model pass if drift is actually found),
+  `delegate` (route + file + execute one task end to end, routing on `haiku`, logging via
+  `kerrigan-log.sh`), `research` (swarm-research a topic into a doc — subagents forbidden from
+  writing files, one synthesis pass), `summarize` (rebuild the docs navigation head-file by
+  grepping headers, never reading full file bodies).
+- **Automation** — `routinize` (auto-generate a local script for a repeated mechanical operation,
+  so the model is fully out of the loop for it afterward).
+- **Meta-orchestration** — `vibe` (autonomous chain: research → mvp → decompose → spawn → audit,
+  taking an idea to build-ready without spawning the execution swarm itself).
 
 `orchestrate` calls `decompose` internally when given a free-text description — see its step 2.
-`regroup` requires `helicopter` to have run at least once — see its step 1. `init` is the thing to
-run before any of the above on a project that's never used this skill before, but nothing else
-hard-depends on it — every command already tolerates a missing state file.
+`regroup` requires `helicopter` to have run at least once — see its step 1. `vibe` chains `research`/
+`mvp`/`decompose`/`spawn`/`audit` internally — see its own steps. `init` is the thing to run before
+any of the above on a project that's never used this skill before, but nothing else hard-depends on
+it — every command already tolerates a missing state file.
 
 ## `/kerrigan init`
 
@@ -34,19 +48,29 @@ command has real grounding instead of guessing on its first invocation. **Never 
 overwrites, any project documentation** — its output lives entirely inside this skill's own
 directory.
 
-1. Scan: the `docs/` tree (or equivalent), `README.md`/`PRODUCT.md`/a roadmap or plan file if
-   present, the `.claude/agents/*.md` roster, the last ~30 `git log --oneline` entries, and any
-   state files this skill has already written.
-2. Where something a later command will need is genuinely missing or ambiguous — no clear backlog
-   source, no roster at all, more than one file that could be "the roadmap" — ask the user rather
-   than guessing. `AskUserQuestion` for ≤4 questions/≤4 options, conversationally otherwise.
-3. Write `PROJECT_MAP.md` (this skill's directory, gitignored like every other state file): a doc
+1. **Scan mechanically, no model call.** Run `.claude/skills/kerrigan/scripts/kerrigan-init.sh` —
+   it walks `docs/` (or equivalent), checks for `README.md`/`PRODUCT.md`/a roadmap or plan file,
+   lists the `.claude/agents/*.md` roster, pulls the last ~30 `git log --oneline` entries, and
+   notes which state files this skill has already written. None of that needs judgment, so none of
+   it should burn a model call to produce — the script is the entire cost of this step.
+2. **Synthesize on the cheap tier.** Dispatch a single `Agent` call with `model: "haiku"`
+   (foreground) carrying the script's output. This step is naming/summarizing, not deep reasoning
+   — a compact digest in, a compact digest out, so the junior tier is the right fit (same reasoning
+   as `delegate` step 2's routing call). Ask it to produce the `PROJECT_MAP.yaml` content: a doc
    inventory (path + one-line purpose, not content), a roster summary, and one source-of-truth
-   pointer per concern (backlog, vision/product docs, roadmap). This is what `helicopter`/`audit`/
-   `decompose` orient from — never a copy of any doc's content, just where to look.
-4. The one exception to "never writes project files": if this skill's own `BACKLOG.md` doesn't
+   pointer per concern (backlog, vision/product docs, roadmap).
+3. Where the digest leaves something a later command will need genuinely missing or ambiguous — no
+   clear backlog source, no roster at all, more than one file that could be "the roadmap" — ask the
+   user rather than letting the haiku pass guess. `AskUserQuestion` for ≤4 questions/≤4 options,
+   conversationally otherwise. Fold any answers into the synthesis before writing.
+4. Write `PROJECT_MAP.yaml` (this skill's directory, gitignored like every other state file) as
+   plain YAML — `docs:` (list of `{path, purpose}`), `roster:` (list of `{name, summary}`),
+   `sources:` (map of concern → path). This is what `helicopter`/`audit`/`decompose` orient from —
+   never a copy of any doc's content, just where to look. **Never writes to, nor overwrites, any
+   project documentation** — its output lives entirely inside this skill's own directory.
+5. The one exception to "never writes project files": if this skill's own `BACKLOG.md` doesn't
    exist yet, offer to scaffold it empty — that's this skill's file, not project documentation.
-5. Report tersely: what got mapped, what got asked, the path written.
+6. Report tersely: what got mapped, what got asked, the path written.
 
 ## `/kerrigan backlog`
 
@@ -65,9 +89,21 @@ A general audit of `BACKLOG.md`: finds weak/strong points, fixes ordering, flags
 and splits every item into agent-doable vs operator-only. Rewrites the file in place; the chat
 reply is a terse summary, not the full analysis.
 
-1. Dispatch `product-manager` (foreground) with the full text of `BACKLOG.md`, `docs/ROADMAP.md`,
-   `PROJECT_PLAN.md`'s `## Next`, and pointers to `docs/vision/` and `docs/adr/`. Ask it to assess
-   every `NOW`/`BLOCKED`/`SPEC` item for:
+1. **Assemble the payload cheaply before dispatching anything.** Full re-reads on every audit are
+   the expensive default — most of what changed since the *last* audit is nothing, so send only
+   what could plausibly have changed:
+   - `BACKLOG.md` in full — it's the artifact being edited, always needed whole.
+   - `PROJECT_PLAN.md`'s `## Next` section only (not the whole file).
+   - For `docs/ROADMAP.md`: if `.last_audit_sha` exists in this skill's directory, `git diff
+     <that-sha>..HEAD -- docs/ROADMAP.md` — the delta only. First run (no marker yet), send the
+     full file.
+   - For `docs/vision/*.md` and `docs/adr/*.md`: **headers only**, not full bodies — for each file,
+     just the block up to and including its `**Смежные:**`/`---` line (title, `**Дата:**`,
+     `**Статус:**`, `**Vision:**`, `**Смежные:**`). That's enough to judge staleness/contradiction
+     without paying for the full doc; if the audit genuinely needs a specific doc's body (a
+     content-gap check that the header can't resolve), read that one file in full, not the set.
+   Dispatch `product-manager` (foreground) with that assembled payload. Ask it to assess every
+   `NOW`/`BLOCKED`/`SPEC` item for:
    - **Strength**: well-scoped and actionable as written, or vague/underspecified?
    - **Ordering**: does it silently depend on another backlog item, an ADR that doesn't exist yet,
      or a decision that hasn't been made — without saying so on the line?
@@ -93,7 +129,11 @@ reply is a terse summary, not the full analysis.
      three buckets — phrase it as the actual decision/action needed ("decide X", "provision Y"),
      not a restatement of the backlog line.
 
-3. Report tersely: what moved, what got tagged `[OPERATOR]`, what's new in the Operator Summary,
+3. **Mark the audit point.** Write the current `git rev-parse HEAD` into `.last_audit_sha` (this
+   skill's directory, gitignored) so the next audit's step 1 can diff from here instead of
+   re-reading `docs/ROADMAP.md` whole again.
+
+4. Report tersely: what moved, what got tagged `[OPERATOR]`, what's new in the Operator Summary,
    what got removed. The artifact is the updated `BACKLOG.md` — don't dump the agent's full
    reasoning into the chat.
 
@@ -105,7 +145,7 @@ sure what state things are actually in.
 
 1. Dispatch `product-manager` (foreground) with: `BACKLOG.md`, `docs/ROADMAP.md`,
    `PROJECT_PLAN.md`, pointers to `docs/vision/` and `docs/adr/`, the current agent roster
-   (`.claude/agents/*.md` — name + description of each), `ROLE_MATRIX.md` if it already exists
+   (`.claude/agents/*.md` — name + description of each), `ROLE_MATRIX.yaml` if it already exists
    (for continuity — what did the last snapshot say), and the last ~20 entries of `git log
    --oneline` (real current state, not just what the docs say the state is). Ask it to produce
    three things:
@@ -121,11 +161,36 @@ sure what state things are actually in.
      (pointers, not copies — e.g. "artel-conversion cluster: `organizations.md`,
      `reputation-and-consensus.md`, ADR 0003" — nothing more).
 
-2. Write the result to two files in this skill's directory:
-   - `ROLE_MATRIX.md` — overwritten each run (it's a snapshot, not a log): the state summary,
-     then the role→workload table.
-   - `TASK_MAP.md` — overwritten each run: the relationship adjacency list + minimal-docs-per-
-     cluster.
+2. **Write the result as YAML, not prose Markdown** — this is a machine-oriented snapshot that
+   `regroup`/`spawn`/`decompose`/`orchestrate` re-read on every run; a heavy Markdown document with
+   tables and sectioned prose costs far more to re-parse on each of those reads than a flat
+   structure does. Two files, both fully overwritten each run (snapshots, not logs):
+   - `ROLE_MATRIX.yaml`:
+     ```yaml
+     snapshot_date: 2026-08-07
+     state_summary: >
+       2-5 sentences, genuinely synthesized — what's moving, what's stalled, what phase
+       the project is really in.
+     roles:
+       - name: dev-linear
+         workload_share: "primary: NOW items N3, N7; secondary: N9"
+         flagged: false
+       - name: ux-designer
+         workload_share: "none currently assigned"
+         flagged: true   # true whenever a role has nothing assigned, or a backlog item
+                          # doesn't clearly belong to any current role
+     unassigned_items: ["N12"]   # backlog items with no clear owning role
+     ```
+   - `TASK_MAP.yaml`:
+     ```yaml
+     snapshot_date: 2026-08-07
+     clusters:
+       - id: artel-conversion
+         items: ["N3", "N7", "N9"]
+         docs: ["organizations.md", "reputation-and-consensus.md", "ADR 0003"]
+     ```
+   Keep values short and factual — this file is read by the next command, not by a human skimming
+   prose, so terseness here is the whole point.
 
 3. Report tersely: snapshot date, the state summary (1-2 sentences), how many roles got an entry,
    how many task clusters. Point at the two files rather than reprinting them.
@@ -135,30 +200,39 @@ sure what state things are actually in.
 Rebalances the agent-roster competency matrix against the latest `helicopter` snapshot — catches
 roles that drifted out of sync with what the project actually needs right now.
 
-1. **Precondition.** Requires `ROLE_MATRIX.md` and `TASK_MAP.md` to exist. If either is missing
+1. **Precondition.** Requires `ROLE_MATRIX.yaml` and `TASK_MAP.yaml` to exist. If either is missing
    or looks stale (check its snapshot date against recent `BACKLOG.md`/git activity — more than a
    handful of shipped/changed items since the last snapshot is stale), say so and offer to run
    `/kerrigan helicopter` first rather than regrouping against outdated data.
 
-2. Dispatch `product-manager` (foreground) with `ROLE_MATRIX.md`, `TASK_MAP.md`, every
-   `.claude/agents/*.md` description in full, and `COMPETENCY_GRAPH.md` if it exists. Ask it to
-   identify concrete mismatches, not vague dissatisfaction:
+2. **Dispatch without `COMPETENCY_GRAPH.yaml` — read it lazily, not up front.** Send
+   `product-manager` (foreground) `ROLE_MATRIX.yaml`, `TASK_MAP.yaml`, and every
+   `.claude/agents/*.md` description in full. `COMPETENCY_GRAPH.yaml` is deliberately left out of
+   this initial payload — same discipline as the consultation rule in "Managing the agent roster"
+   below: it's only relevant to the specific mismatch it's for, not to every regroup pass. Ask it
+   to identify concrete mismatches, not vague dissatisfaction:
    - A role is meaningfully over- or under-loaded relative to the current backlog reality.
    - A role's written description no longer matches what it's actually being asked to do (the
      project moved on, the description didn't).
    - A `spawn`d role turned out redundant with an existing one, or an existing role's scope grew
      to where it should be split (candidate for `divide`).
-   - A backlog cluster in `TASK_MAP.md` has no role that clearly owns it.
+   - A backlog cluster in `TASK_MAP.yaml` has no role that clearly owns it.
+
+2a. **Only if step 2 actually surfaces a split candidate**, open `COMPETENCY_GRAPH.yaml` (if it
+    exists) at that point to check whether a fission entry already covers the role in question —
+    that determines whether the recommendation in step 3 is "run `/kerrigan divide <role>`" (no
+    entry yet) or "the split candidates are already written, ready to spawn from" (entry exists).
+    Every other regroup run never touches this file at all.
 
 3. **Apply what's safe to apply automatically; flag the rest.** Wording/scope-drift fixes to an
    existing `.claude/agents/*.md` description (the role still exists, its written brief just
    needs updating to match reality) — apply directly. Anything that would **remove, merge, or
    fundamentally redefine** a role is not regroup's call to make unilaterally — surface it to the
-   user as a recommendation instead of applying it. Refresh `ROLE_MATRIX.md` to reflect whatever
+   user as a recommendation instead of applying it. Refresh `ROLE_MATRIX.yaml` to reflect whatever
    was actually applied.
 
 4. Report tersely: which agent files got updated and why (one line each), what got flagged for
-   the user instead, and whether `ROLE_MATRIX.md` was refreshed.
+   the user instead, and whether `ROLE_MATRIX.yaml` was refreshed.
 
 ## `/kerrigan evolve`
 
@@ -174,7 +248,7 @@ stops covering ground something else already owns more specifically.
 3. Write `SKILL_TRAITS.md` (this skill's directory, gitignored): one line per trait/behavior,
    status `active` / `redundant-with-<skill>` / `dormant`, one-line reason.
 4. `decompose`/`orchestrate`/`delegate` consult this the same way they consult
-   `COMPETENCY_GRAPH.md` (see "Managing the agent roster" below): before routing a task to a
+   `COMPETENCY_GRAPH.yaml` (see "Managing the agent roster" below): before routing a task to a
    generic role, check for a `redundant-with-X` entry and prefer invoking that skill directly.
 5. Report tersely: what's marked redundant and with what, what's active.
 
@@ -214,11 +288,15 @@ grow the team without hand-editing agent files from scratch each time.
    graph reaches for, so a spawned role that's clearly a *narrow specialist* rather than a
    generalist is a candidate for `haiku` from the start.
 
-4. **Write `.claude/agents/<name>.md`** in the exact frontmatter format the existing five use
-   (`name`, `description`, `tools`, `model`, then a system-prompt body establishing source-of-
-   truth docs and standing constraints, matching their structure).
+4. **Template it via script, don't hand-format frontmatter.** With `name`/`description`/`tools`/
+   `model` decided (steps 1-3) and the system-prompt body drafted (source-of-truth docs and
+   standing constraints, matching the existing roster's structure), call
+   `.claude/skills/kerrigan/scripts/kerrigan-spawn.sh <name> <model> "<tools-csv>" -` piping in the
+   description line, a blank line, then the body. YAML frontmatter quoting/indentation is a
+   mechanical concern — the script gets it right every time instead of spending output tokens
+   re-deriving correct formatting per spawn.
 
-5. **Register it** so routing actually finds it: add one line to `ROLE_MATRIX.md` (create the
+5. **Register it** so routing actually finds it: add one line to `ROLE_MATRIX.yaml` (create the
    file with just this entry if `helicopter` hasn't run yet) recording the name, one-line
    competency summary, spawn date, and what prompted the spawn. `orchestrate`/`decompose`'s role-
    mapping lists (see their sections) already say to check `.claude/agents/*.md` for the full
@@ -233,15 +311,18 @@ Rebuilds the agent roster from its actual competencies rather than its current n
 aggressive sibling of `regroup` (which only nudges descriptions; this can restructure the roster
 itself).
 
-1. Read every `.claude/agents/*.md`; extract a tag cloud per role — the domain nouns/verbs it
-   actually claims (e.g. "backend", "UX", "research", "product decision"), not a copy of the prose.
+1. **Extract tags mechanically first, no model call.** Run `Grep`/`Bash` (e.g. `grep -A2
+   '^description:' .claude/agents/*.md`) over the roster to pull each file's `name` and
+   `description` frontmatter line — that's the only part with real tag content, and it's a
+   mechanical extraction, not a judgment call. Pass just that compact per-role tag list (not the
+   full file bodies) into step 2's clustering pass.
 2. Cluster tags across the whole roster: two or more roles sharing a dense cluster flag a merge
    candidate; one role whose tags span clearly disjoint clusters flags a split candidate (hand
    that one straight to `divide`'s fission format rather than duplicating its logic).
 3. Propose the restructuring plan. Same rule as `regroup` step 3: apply pure wording/scope fixes
    directly; anything that removes, merges, or renames a role is surfaced to the user, never
    applied unilaterally.
-4. Refresh `ROLE_MATRIX.md` if the user approves changes.
+4. Refresh `ROLE_MATRIX.yaml` if the user approves changes.
 5. Report tersely: tag clusters found, merge/split candidates, what got applied vs. flagged.
 
 ## `/kerrigan divide [role]`
@@ -249,7 +330,7 @@ itself).
 Writes the **lazily-consulted** role-fission graph: for a role whose stated competency is too
 broad or too expensive for a specific narrow task, what finer-grained (and often cheaper) sub-
 roles it could split into. This is not part of normal routing — `decompose`/`orchestrate` only
-open `COMPETENCY_GRAPH.md` when the current roster genuinely doesn't fit, or when economizing is
+open `COMPETENCY_GRAPH.yaml` when the current roster genuinely doesn't fit, or when economizing is
 explicitly worth it (see "Managing the agent roster" below for the exact trigger). Keeping it
 separate is the point: routing stays cheap and fast for the common case, and this detail exists
 without being loaded into every decision.
@@ -264,12 +345,25 @@ without being loaded into every decision.
    specialists in parallel beats one generalist serializing the work. A role with no honest
    fission candidates gets no entry — don't invent one to fill space.
 
-3. **Write/update `COMPETENCY_GRAPH.md`** (create if missing), one section per role with a fission
-   entry, each candidate split listing: a short id, the narrower competency in one sentence, a
-   suggested model tier, and the trigger condition restated concretely for this specific split
-   (e.g. "use when the task touches only `apps/web/src/pages/messenger/` and nothing else in the
-   frontend" or "use when three or more narrow dev-linear tasks could run in parallel instead
-   of one serialized pass").
+3. **Write/update `COMPETENCY_GRAPH.yaml`** (create if missing) as flat YAML, not Markdown
+   sections — this file is only ever machine-consulted (step 2a of `regroup`, the consultation rule
+   in "Managing the agent roster" below), never read by a human as a report, so there's no reason
+   to pay Markdown's prose/table overhead on either the write or the lazy re-read:
+   ```yaml
+   dev-linear:
+     - id: messenger-css
+       competency: "narrow CSS/layout fixes confined to apps/web/src/pages/messenger/"
+       model: haiku
+       trigger: "task touches only apps/web/src/pages/messenger/ and nothing else in the frontend"
+     - id: parallel-linear-batch
+       competency: "same narrow well-specified pattern repeated across independent files"
+       model: sonnet
+       trigger: "three or more narrow dev-linear tasks could run in parallel instead of one
+         serialized pass"
+   ```
+   One top-level key per role with a fission entry; a role with no honest fission candidates gets
+   no key at all. Each candidate split: a short `id`, the narrower `competency` in one sentence, a
+   suggested `model` tier, and a `trigger` restated concretely for this specific split.
 
 4. Report tersely: which roles got fission entries, how many candidate splits each.
 
@@ -285,16 +379,24 @@ standalone against any single backlog line or ad-hoc idea.
    there enough grounding (product vision + prior decisions already on record) to break this into
    concrete engineering steps, or does it hinge on a call only the user can make?
 
-2. **If decomposable** → produce a numbered list of atomic subtasks. Each one should be
-   completable by a single agent in one pass — roughly one file/module, one clear behavior,
-   independently verifiable. Tag each with the agent role it belongs to. The current roster starts
-   with `dev-linear` / `dev-rnd` / `ux-designer` / `project-researcher` /
-   `product-manager` (see `orchestrate` step 4 for the selection heuristic) but is not capped at
-   these five — check `.claude/agents/*.md` for what `spawn` has added since. If nothing in the
-   current roster fits, or the task is narrow/high-volume enough that economizing is worth it,
-   consult `COMPETENCY_GRAPH.md` (see "Managing the agent roster" below) before defaulting to the
-   closest broad role. This list is exactly what feeds `orchestrate`'s task pool — don't produce a
-   different shape depending on caller.
+2. **If decomposable** → produce a strict JSON array of atomic subtasks, not free prose — this is
+   exactly what feeds `orchestrate`'s task pool (its step 2), so a fixed machine-parseable shape
+   means `orchestrate` never has to re-parse loose numbered-list prose to find the fields it needs:
+   ```json
+   [
+     {"id": "T1", "title": "short imperative title", "role": "dev-linear",
+      "description": "what X actually is, self-contained, no 'per the backlog'",
+      "files_hint": ["apps/web/src/pages/messenger/thread.rs"]}
+   ]
+   ```
+   Each entry should be completable by a single agent in one pass — roughly one file/module, one
+   clear behavior, independently verifiable. `role` is tagged from the current roster: it starts
+   with `dev-linear` / `dev-rnd` / `ux-designer` / `project-researcher` / `product-manager` (see
+   `orchestrate` step 4 for the selection heuristic) but is not capped at these five — check
+   `.claude/agents/*.md` for what `spawn` has added since. If nothing in the current roster fits, or
+   the task is narrow/high-volume enough that economizing is worth it, consult
+   `COMPETENCY_GRAPH.yaml` (see "Managing the agent roster" below) before defaulting to the closest
+   broad role. This shape is fixed regardless of caller — standalone or via `orchestrate`.
 
 3. **If business-blocked** → do not invent an engineering plan for a decision that hasn't been
    made. Produce a short questionnaire: the specific open questions, framed so the user can answer
@@ -314,9 +416,16 @@ configuration, plus a brief roadmap for what comes after. Not a full decompose �
 scope decision and a short staged outline, not an atomic task list (run `decompose` afterward on
 whatever the MVP scope turns out to be, if it's ready to build).
 
-1. Dispatch `product-manager` (foreground) with the feature description plus the standard doc set
-   (`ROADMAP.md`, `PROJECT_PLAN.md`, `docs/vision/`, relevant ADRs — same set `decompose`/`audit`
-   use). Ask it for two things, held to a hard line between them:
+1. **Filter the context before dispatching — mvp needs less than `decompose`/`audit` do.** Scoping
+   a feature down only needs to know what's permanently off the table and what's already
+   committed next, not the whole roadmap/vision corpus:
+   - `docs/ROADMAP.md`'s **Non-goals table only** (not the phase tables, not the full file).
+   - `PROJECT_PLAN.md`'s **`## Next` section only**.
+   - `docs/vision/` and relevant ADRs: pointers (paths + one-line purpose), not content — read a
+     specific one in full only if the feature description explicitly names or clearly intersects
+     it (e.g. the feature is squarely inside an existing vision doc's territory).
+   Dispatch `product-manager` (foreground) with the feature description plus that filtered set. Ask
+   it for two things, held to a hard line between them:
    - **Minimal viable configuration**: the smallest slice that's actually coherent and useful on
      its own — not "everything except the hard part," a real shippable core. State explicitly what
      is *in* and what is deliberately cut, and why each cut thing is safe to defer (not just
@@ -342,32 +451,40 @@ Spawns a swarm of specialized agents that work multiple tasks **concurrently**, 
 isolated git worktree. This is the only subcommand that executes work — everything below happens
 via delegated agents, never by editing project files directly in the main thread.
 
-1. **Refresh the pool first.** Task execution is the trigger point for keeping `BACKLOG.md`
-   honest (there is no cron for this — see the note in "Maintaining `BACKLOG.md`" below). Before
-   building the task pool, dispatch a `product-manager` agent (foreground, brief — "reconcile
-   BACKLOG.md against ROADMAP.md and PROJECT_PLAN.md's `## Next`, report drift, update
-   BACKLOG.md if stale, under 150 words") and wait for it. This is a lightweight reconcile, not a
-   full pass — use `/kerrigan audit` for the structural/ordering/operator-tagging rework. Skip
-   this step only if the user's description makes no reference to backlog items at all (a fully
-   self-contained ad-hoc request).
+1. **Refresh the pool first — mechanically before ever reaching for a model.** Task execution is
+   the trigger point for keeping `BACKLOG.md` honest (there is no cron for this — see the note in
+   "Maintaining `BACKLOG.md`" below). Run `.claude/skills/kerrigan/scripts/kerrigan-reconcile.sh`
+   first: it diffs `BACKLOG.md`'s `NOW` items against recent commit subjects (possibly-shipped) and
+   `PROJECT_PLAN.md`'s `## Next` (missing-from-backlog) with plain text matching, no model call. If
+   it exits 0 ("no drift detected"), skip straight to step 2 — the common case costs nothing beyond
+   the script. Only if it exits 1 with findings, dispatch a `product-manager` agent (foreground,
+   brief — hand it the script's findings directly, ask it to confirm and apply, under 150 words) and
+   wait for it. This is a lightweight reconcile either way, not a full pass — use `/kerrigan audit`
+   for the structural/ordering/operator-tagging rework. Skip this step entirely only if the user's
+   description makes no reference to backlog items at all (a fully self-contained ad-hoc request).
 
-2. **Build the task pool.**
-   - No description given → the pool is `BACKLOG.md`'s `NOW` section, **`[AGENT]`-tagged items
-     only**. `[OPERATOR]` items can't be run by a swarm — list them to the user instead of
+2. **Build the task pool.** The pool is always the same shape: the JSON array `decompose` step 2
+   defines (`id`/`title`/`role`/`description`/`files_hint`).
+   - No description given → derive that array from `BACKLOG.md`'s `NOW` section, **`[AGENT]`-tagged
+     items only** (one entry per line: `id` from the line's tag/index, `role` inferred same as step
+     4 below). `[OPERATOR]` items can't be run by a swarm — list them to the user instead of
      silently dropping them (point at `## Operator Summary` for what's needed). If items aren't
      tagged yet (file predates an `audit` pass), run `/kerrigan audit` first.
-   - Description given → run `/kerrigan decompose` on it. If decompose returns atomic steps, that
-     numbered list is the pool. If decompose returns a questionnaire instead, stop here — ask the
-     user before spawning anything; a swarm cannot execute a decision it hasn't been given.
+   - Description given → run `/kerrigan decompose` on it. If decompose returns its atomic-steps
+     JSON array, that's the pool directly. If decompose returns a questionnaire instead, stop here
+     — ask the user before spawning anything; a swarm cannot execute a decision it hasn't been
+     given.
 
-3. **Let the user pick.** Print the pool as a numbered list and ask which items to run. Pools can
-   exceed 4 items (AskUserQuestion caps at 4 options), so ask conversationally rather than forcing
-   the AskUserQuestion tool — e.g. "which of these should I run concurrently? (numbers, or 'all')".
-   Never auto-select and start burning agent runs without this confirmation — swarms are
-   expensive and touch real code.
+3. **Let the user pick.** Render the JSON pool as a numbered list (`id`. `title` — `role`) for the
+   chat and ask which items to run. Pools can exceed 4 items (AskUserQuestion caps at 4 options), so
+   ask conversationally rather than forcing the AskUserQuestion tool — e.g. "which of these should
+   I run concurrently? (numbers, or 'all')". Never auto-select and start burning agent runs without
+   this confirmation — swarms are expensive and touch real code.
 
-4. **Assign one agent role per selected task**, by task nature:
-   - Well-specified well-specified backend work following existing patterns → `dev-linear`
+4. **Assign one agent role per selected task**, by task nature (already tagged as `role` in the
+   JSON pool when it came from `decompose`; this is the heuristic for the `NOW`-section-derived
+   case, and a sanity check on the tagged case):
+   - Well-specified backend work following existing patterns → `dev-linear`
    - Exploratory/spike/new-dependency/unclear-architecture work → `dev-rnd`
    - Navigation, layout, interaction, design-system work → `ux-designer`
    - Needs external/market/legal/library research → `project-researcher`
@@ -375,7 +492,7 @@ via delegated agents, never by editing project files directly in the main thread
    That's the base five, not the ceiling — check `.claude/agents/*.md` for what `spawn` has added
    and route to a better-fitting spawned role when one exists. If a task doesn't clearly fit any
    current role, or it's narrow/high-volume enough that a cheaper split is worth it, consult
-   `COMPETENCY_GRAPH.md` before forcing it into the closest broad role (see "Managing the agent
+   `COMPETENCY_GRAPH.yaml` before forcing it into the closest broad role (see "Managing the agent
    roster" below for the exact trigger and format). If nothing fits even after checking both, say
    so and ask rather than guessing.
 
@@ -415,7 +532,7 @@ anything `[OPERATOR]`.
    neither obviously fits, a `WebSearch` query to find the standard/efficient approach first —
    plus one sentence why, under 80 words. If it recommends a websearch, run that `WebSearch`
    yourself and fold the result into the plan; don't hand the junior agent open-ended research on
-   its own token budget. If the task is narrow/high-volume enough that a `COMPETENCY_GRAPH.md`
+   its own token budget. If the task is narrow/high-volume enough that a `COMPETENCY_GRAPH.yaml`
    split beats the closest broad role, that's also a valid recommendation for the junior to make.
 
 3. **Confirm the route yourself.** Sanity-check the junior's pick against what you actually know
@@ -435,13 +552,14 @@ anything `[OPERATOR]`.
      need the live dev server (e.g. `ux-designer` iterating in a browser) or that only produce a
      standalone doc (e.g. a research-only role writing to `docs/`, nothing tracked at risk).
 
-6. **Log — one line, nothing else.** Append a single line to `DELEGATE_LOG.md` in this skill's
-   directory:
-   `YYYY-MM-DD HH:MM | <task, ≤10 words> | <route used> | <duration> | tokens: <n/a or reported>`
-   No prose recap, no reasoning dump — this is a cost ledger, not a report. Token figures are
-   best-effort: no tool in this environment exposes exact per-agent usage, so record a figure only
-   if an agent actually self-reports one, otherwise write `n/a` — never invent a number. Duration
-   is real: note the wall-clock time between step 2 starting and step 5 finishing.
+6. **Log — one line, nothing else, via script.** Call
+   `.claude/skills/kerrigan/scripts/kerrigan-log.sh delegate "<task, ≤10 words>" "<route used>"
+   "<duration>" "<tokens>"` — the script owns the timestamp and separator formatting, so this step
+   is a mechanical call, not a model-authored line. No prose recap, no reasoning dump — this is a
+   cost ledger, not a report. Token figures are best-effort: no tool in this environment exposes
+   exact per-agent usage, so pass a figure only if an agent actually self-reports one, otherwise
+   pass `n/a` — never invent a number. Duration is real: note the wall-clock time between step 2
+   starting and step 5 finishing.
 
 7. **Close the loop.** Once execution finishes (or a branch is ready for review), update/remove
    the `BACKLOG.md` line — don't leave a stale entry claiming something is still `NOW`.
@@ -497,9 +615,10 @@ and `docs/research/`.
    step 2). Everything else: leave cross-doc navigation to `/kerrigan summarize` — don't
    hand-maintain a second index.
 
-6. **Log tersely.** One line in `RESEARCH_LOG.md` (this skill's directory): date, topic, doc type
-   + path written, which agent angles were used, duration. Same discipline as `DELEGATE_LOG.md` —
-   no prose, no reasoning dump, and no fabricated token/cost figures (see `delegate` step 6).
+6. **Log tersely, via script.** Call
+   `.claude/skills/kerrigan/scripts/kerrigan-log.sh research "<topic>" "<doc type + path>" "<angles
+   used>" "<duration>"` — same mechanical-append discipline as `delegate` step 6, no prose, no
+   reasoning dump, and no fabricated token/cost figures.
 
 ## `/kerrigan summarize`
 
@@ -515,8 +634,9 @@ directory.
 2. `docs/vision/README.md` and `docs/adr/README.md` already curate their own descriptions — reuse
    those tables verbatim rather than re-summarizing from scratch (avoids drift between two
    descriptions of the same doc). For `docs/research/` and `docs/design/`, which have no index of
-   their own, derive a one-line summary per file from its title and `**Статус:**` line — don't
-   re-read full files that can run tens of KB just to write one line.
+   their own, pull the title and `**Статус:**` line mechanically via `Bash`/`Grep` (e.g. `head -1
+   <file>` for the title, `grep -m1 '^\*\*Статус:\*\*' <file>` for status) — never the `Read` tool,
+   which loads the whole file just to extract two lines that can run tens of KB past what's needed.
 3. Write/overwrite `docs/README.md`: a short intro, then one section per area (Vision / ADRs /
    Research / Design / API / Architecture & Roadmap), each a compact table or link list with a
    one-line description sourced from what's actually present — not padded, not aspirational, and
@@ -528,6 +648,70 @@ directory.
 
 Natural trigger points: after a `research` run adds a new file, or whenever the user asks for it
 directly. Not on a schedule — same reasoning as the backlog review cadence note below.
+
+## `/kerrigan routinize <description of a repeated operation>`
+
+Auto-generates a local script for a mechanical, deterministic operation that keeps getting asked
+for by hand — the point being to fully remove the model from the loop for that operation going
+forward, not just to make one invocation cheaper.
+
+1. **Take the operation.** Either an explicit call (`/kerrigan routinize <description>`) or a
+   self-noticed pattern — `delegate`/`audit`/the user asking the same mechanical thing 2+ times is
+   a candidate worth flagging even without an explicit invocation.
+
+2. **Confirm it's genuinely mechanical before writing anything.** Routinize is for typing, not
+   thinking: no judgment calls, no natural-language synthesis, no "it depends" branches that need a
+   model to resolve. If the operation actually needs reasoning (picking between options, writing
+   prose, deciding scope), say so and decline — that belongs to a real `/kerrigan` command, not a
+   static script. A quick test: could this be written once and run unattended forever without ever
+   needing to "understand" anything new? If not, it isn't a routinize candidate.
+
+3. **Write the script** to `scripts/local/<slug>.sh` (or `.py` if the operation is more natural in
+   Python — e.g. structured data munging) in this skill's directory. This directory is gitignored
+   like every other state file: it's project-specific automation, not skill code, and isn't touched
+   by `update.sh`.
+
+4. **Register it** in `ROUTINES.md` (this skill's directory, gitignored): one line — name, one-line
+   purpose, invocation (`bash .claude/skills/kerrigan/scripts/local/<slug>.sh [args]`).
+
+5. Report tersely: script path, exactly what it replaces, and the direct invocation for next time
+   — the whole point is that the *next* time this comes up, it's a shell command, not a `/kerrigan`
+   call at all.
+
+## `/kerrigan vibe <idea>`
+
+The autonomous meta-orchestrator: takes an abstract idea all the way to 100% build-ready, chaining
+`research → mvp → decompose → spawn → audit` under the hood so the user doesn't have to invoke each
+stage by hand. Stops at build-ready — it does not spawn the execution swarm itself; that's still
+`orchestrate`'s explicit, confirmed-before-spawning job (see its step 3), kept separate on purpose
+since swarms are expensive and touch real code.
+
+1. **Ground it, if it needs grounding.** If the idea isn't already anchored in existing vision/prior
+   art, run `/kerrigan research` on it first. This inherits `research`'s own step 1 clarify-if-
+   unclear gate — vibe doesn't skip that just because it's chaining commands; a swarm run is still
+   expensive to waste on the wrong question. Skip this stage if the idea is already well-grounded
+   (a clear extension of something in `docs/vision/` or `docs/ROADMAP.md`).
+
+2. **Scope it.** Run `/kerrigan mvp` on the (now-grounded) idea to produce a minimal viable
+   configuration and a short post-MVP roadmap.
+
+3. **Break it down.** Run `/kerrigan decompose` on the MVP scope. If it returns atomic JSON steps,
+   continue. If it returns a questionnaire (business-blocked), **stop and surface it to the user** —
+   vibe cannot manufacture a decision that isn't its to make, same constraint `decompose` itself
+   states in its step 3.
+
+4. **Fill roster gaps.** If any atomic step's `role` doesn't match a current `.claude/agents/*.md`
+   entry (and no `COMPETENCY_GRAPH.yaml` split covers it either), run `/kerrigan spawn` for that
+   role before finalizing the step list.
+
+5. **Fold it into the backlog.** Add the atomic steps to `BACKLOG.md`'s `NOW` section (tagged
+   `[AGENT]`/`[OPERATOR]` per `audit`'s criteria), then run `/kerrigan audit` once to normalize
+   ordering, tags, and the Operator Summary — this is the "100% ready to build" checkpoint: from
+   here, `/kerrigan orchestrate` (or `delegate`, for a single step) can execute directly.
+
+6. Report tersely: the chain actually executed (skipped stages named as skipped, not silently
+   omitted), what got written at each stage, and that the result is now visible to `orchestrate`.
+   Do not execute the build — that confirmation is `orchestrate`'s to ask for, not vibe's to assume.
 
 ## Maintaining `BACKLOG.md`
 
@@ -559,29 +743,37 @@ Claude on an interval) is tracked as a NOW backlog item — see `BACKLOG.md`.
 
 ## Managing the agent roster & competency graph
 
-Six files, all in this skill's directory, all per-project state (gitignored from this skill's
-own repo — see "Updating this skill" below):
+Eight files, all in this skill's directory, all per-project state (gitignored from this skill's
+own repo — see "Updating this skill" below). `PROJECT_MAP.yaml`, `ROLE_MATRIX.yaml`,
+`TASK_MAP.yaml`, and `COMPETENCY_GRAPH.yaml` are plain YAML, not Markdown — they're machine-
+consulted snapshots/graphs re-read by later commands, not reports written for a human to skim, so
+there's no reason to pay Markdown's prose/table overhead on either the write or the re-read:
 
 - **`.claude/agents/*.md`** (not in this skill's directory — the project's actual agent
   definitions) is the roster itself. `spawn` adds to it; `regroup`/`metamorphose` may edit an
   existing entry; nothing here ever removes or merges an entry unilaterally (`regroup` step 3,
   `metamorphose` step 3).
-- **`PROJECT_MAP.md`** — written once by `init`, not refreshed automatically after: doc inventory
+- **`PROJECT_MAP.yaml`** — written once by `init`, not refreshed automatically after: doc inventory
   and source-of-truth pointers. Re-run `init` by hand if the project's structure changes enough to
   make it stale; nothing else overwrites it.
-- **`ROLE_MATRIX.md`** — a snapshot, not a log: what each current role's actual current workload
+- **`ROLE_MATRIX.yaml`** — a snapshot, not a log: what each current role's actual current workload
   looks like, per the last `helicopter` run. Overwritten each time `helicopter`, `regroup`, or
   `metamorphose` runs, never appended to. `spawn` adds a lightweight entry immediately (step 5) so
   a newly spawned role is visible even before the next full `helicopter` pass.
-- **`TASK_MAP.md`** — the task-relationship adjacency list + minimal-docs-per-cluster, written by
+- **`TASK_MAP.yaml`** — the task-relationship adjacency list + minimal-docs-per-cluster, written by
   `helicopter`. Also overwritten each run.
-- **`COMPETENCY_GRAPH.md`** — the role-fission graph written by `divide`. Deliberately **not**
-  part of normal routing (see the consultation rule below).
+- **`COMPETENCY_GRAPH.yaml`** — the role-fission graph written by `divide`. Deliberately **not**
+  part of normal routing, and deliberately **not** part of `regroup`'s initial dispatch either (see
+  its step 2a) — see the consultation rule below.
 - **`SKILL_TRAITS.md`** — written by `evolve`: which of this skill's own behaviors are redundant
-  with another installed skill. Same deliberately-separate treatment as `COMPETENCY_GRAPH.md`.
+  with another installed skill. Same deliberately-separate treatment as `COMPETENCY_GRAPH.yaml`.
+- **`.last_audit_sha`** — a single commit hash, written by `audit` step 3: lets the next `audit`
+  diff `docs/ROADMAP.md` since that point instead of re-reading it whole.
+- **`ROUTINES.md`** — written by `routinize`: an index of the local scripts under `scripts/local/`
+  and what each replaces.
 
 **The consultation rule** (referenced from `decompose`, `orchestrate`, and `delegate`): normal
-routing checks only `.claude/agents/*.md` — the current roster, full stop. `COMPETENCY_GRAPH.md`
+routing checks only `.claude/agents/*.md` — the current roster, full stop. `COMPETENCY_GRAPH.yaml`
 gets opened only when one of two things is true:
 1. **Insufficient competency** — the task genuinely doesn't fit any current role's stated scope,
    even the closest one, well enough to hand it over honestly.
@@ -601,9 +793,10 @@ optimizations available when useful, never a hard dependency.
 This skill's code (`SKILL.md`, `scripts/`) lives in its own repository, separate from any project
 that installs it — the same relationship `impeccable` has to the projects that use it. What's
 installed at `.claude/skills/kerrigan/` in a given project is a git checkout of that repo; the
-state files above (`BACKLOG.md`, `DELEGATE_LOG.md`, `RESEARCH_LOG.md`, `ROLE_MATRIX.md`,
-`TASK_MAP.md`, `COMPETENCY_GRAPH.md`) are gitignored in the source repo and untouched by an
-update, exactly like `impeccable` leaves `.impeccable/config.json` alone.
+state files above (`BACKLOG.md`, `DELEGATE_LOG.md`, `RESEARCH_LOG.md`, `PROJECT_MAP.yaml`,
+`ROLE_MATRIX.yaml`, `TASK_MAP.yaml`, `COMPETENCY_GRAPH.yaml`, `SKILL_TRAITS.md`, `.last_audit_sha`,
+`ROUTINES.md`, `scripts/local/`) are gitignored in the source repo and untouched by an update,
+exactly like `impeccable` leaves `.impeccable/config.json` alone.
 
 To pull the latest skill code: `.claude/skills/kerrigan/scripts/update.sh` — a real `git pull
 --ff-only` against whatever remote the installed copy was cloned from. This is the working,

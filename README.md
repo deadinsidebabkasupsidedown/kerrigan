@@ -1,8 +1,8 @@
 # kerrigan
 
 A [Claude Code](https://claude.com/claude-code) skill for kanban-style backlog management, swarm
-orchestration across specialized subagents, agent-roster management, and documentation research
-on a single project.
+orchestration across specialized subagents, agent-roster management, documentation research, and
+light automation on a single project.
 
 It is a separately versioned, independently installable and updatable skill — the same
 relationship the [`impeccable`](https://www.npmjs.com/package/impeccable) design skill has to the
@@ -17,25 +17,33 @@ agent isolated in its own git worktree so unattended runs stay reversible. It al
 own roster over time — adding, splitting, and rebalancing agent roles as the project's real needs
 change — and reconciles its own behavior against whatever other skills are installed alongside it.
 
-Fifteen commands, in five groups:
+Every command is built to spend as little model reasoning as it can get away with: mechanical
+scanning/extraction/logging is pushed into small local scripts under `scripts/`, machine-consulted
+snapshots are written as flat YAML instead of prose Markdown, subagent dispatches carry only the
+slice of a doc that's actually needed (headers, diffs, a single section) instead of full files, and
+cheap routing/synthesis steps run on the `haiku` model tier rather than the default.
+
+Seventeen commands, in seven groups:
 
 | Group | Command | What it does |
 |---|---|---|
-| Setup | `init` | First-run bootstrap — maps the project's docs/roster/history without overwriting any of it. |
-| Status / analysis | `backlog` | Prints the current backlog as-is — a status check, not a report. |
-| | `audit` | Re-sorts and re-tags `BACKLOG.md`: flags weak/stale/underspecified items, splits every line into agent-doable vs. operator-only. |
-| | `helicopter` | Birds-eye snapshot — synthesizes the backlog and recent project activity into a role-workload matrix and a task-relationship model. |
-| | `regroup` | Rebalances the agent-roster's competency matrix against the latest `helicopter` snapshot. |
-| Self-management | `evolve` | Reconciles this skill's own behavior against every other installed skill, marking capability that's redundant with one of them. |
-| Roster management | `spawn <description>` | Adds a new, clearly-scoped agent to the roster from a text description — infers its tool grants and model tier from precedent. |
-| | `metamorphose` | Rebuilds the whole roster from a tag cloud extracted across every current agent's description. |
-| | `divide [role]` | Writes a role-fission graph: narrower or cheaper sub-roles a broad role could split into. Deliberately **not** consulted on every routing decision — only when the roster genuinely doesn't fit a task, or economizing is worth it. |
-| Task planning | `decompose <item>` | Breaks one large or ambiguous task into atomic, agent-ready steps — or, if it's actually a business decision, a questionnaire for the human. |
-| | `mvp <feature description>` | Scopes a minimal viable configuration and a brief post-MVP roadmap from a fed-in feature description. |
-| Execution & knowledge | `orchestrate [description]` | Spawns a swarm of specialized agents to work multiple tasks concurrently, each in an isolated worktree. |
-| | `delegate <task>` | Routes, files, and executes one task end to end via the cheapest good route. |
-| | `research <topic>` | Spawns a small swarm of research angles and synthesizes a vision/concept/research doc. |
-| | `summarize` | Rebuilds the project's documentation navigation index from what's actually on disk. |
+| Setup | `init` | First-run bootstrap — maps the project's docs/roster/history without overwriting any of it. Scanning runs via `kerrigan-init.sh`; synthesis runs on `haiku`. |
+| Status / analysis | `backlog` | Prints the current backlog as-is — a status check, not a report, no model call. |
+| | `audit` | Re-sorts and re-tags `BACKLOG.md`: flags weak/stale/underspecified items, splits every line into agent-doable vs. operator-only. Dispatches ADR/vision doc headers and a `git diff` since the last audit, not full files. |
+| | `helicopter` | Birds-eye snapshot — synthesizes the backlog and recent project activity into a role-workload matrix and a task-relationship model, written as YAML. |
+| | `regroup` | Rebalances the agent-roster's competency matrix against the latest `helicopter` snapshot. Only opens the competency graph if a split candidate actually surfaces. |
+| Self-management | `evolve` | Reconciles this skill's own behavior against every other installed skill, marking capability that's redundant with one of them. Reads only their frontmatter. |
+| Roster management | `spawn <description>` | Adds a new, clearly-scoped agent to the roster from a text description — infers its tool grants and model tier from precedent, templated via `kerrigan-spawn.sh`. |
+| | `metamorphose` | Rebuilds the whole roster from a tag cloud extracted mechanically (`Grep`/`Bash`) across every current agent's description before any model pass. |
+| | `divide [role]` | Writes a YAML role-fission graph: narrower or cheaper sub-roles a broad role could split into. Deliberately **not** consulted on every routing decision — only when the roster genuinely doesn't fit a task, or economizing is worth it. |
+| Task planning | `decompose <item>` | Breaks one large or ambiguous task into a strict JSON pool of atomic, agent-ready steps — or, if it's actually a business decision, a questionnaire for the human. |
+| | `mvp <feature description>` | Scopes a minimal viable configuration and a brief post-MVP roadmap from a fed-in feature description. Dispatched with only the Non-goals table and `## Next`, not the full doc set. |
+| Execution & knowledge | `orchestrate [description]` | Spawns a swarm of specialized agents to work multiple tasks concurrently, each in an isolated worktree. Reconciles via `kerrigan-reconcile.sh` first, escalating to a model pass only on actual drift. |
+| | `delegate <task>` | Routes, files, and executes one task end to end via the cheapest good route. Routing runs on `haiku`; the log line is appended via `kerrigan-log.sh`. |
+| | `research <topic>` | Spawns a small swarm of research angles and synthesizes a vision/concept/research doc. Subagents are forbidden from writing files; one synthesis pass. |
+| | `summarize` | Rebuilds the project's documentation navigation index from what's actually on disk, by grepping titles/status lines rather than reading full files. |
+| Automation | `routinize <description>` | Auto-generates a local script for a repeated mechanical operation — takes the model fully out of the loop for it going forward. |
+| Meta-orchestration | `vibe <idea>` | Autonomous chain — `research → mvp → decompose → spawn → audit` — taking an abstract idea to 100% build-ready without spawning the execution swarm itself. |
 
 Full command semantics — exact algorithms, file formats, and the reasoning behind each step —
 live in [`SKILL.md`](SKILL.md). This README is the map; `SKILL.md` is the territory.
@@ -78,16 +86,19 @@ update` would need a published package and isn't set up (yet).
 This repository is the **source of truth for the skill's code** — `SKILL.md` and `scripts/`.
 Everything an update touches lives here and only here.
 
-It intentionally contains none of the skill's generated output. Eight files are read and written
-by various commands, are `.gitignore`d in this repo, and live **only** inside each installed
-copy — one accumulated history per project, never synced anywhere, never part of this
+It intentionally contains none of the skill's generated output. Ten files/paths are read and
+written by various commands, are `.gitignore`d in this repo, and live **only** inside each
+installed copy — one accumulated history per project, never synced anywhere, never part of this
 repository's history:
 
 - `BACKLOG.md`, `DELEGATE_LOG.md`, `RESEARCH_LOG.md` — the original three logs.
-- `PROJECT_MAP.md` — written once by `init`.
-- `ROLE_MATRIX.md`, `TASK_MAP.md` — written by `helicopter`, refreshed by `regroup`/`metamorphose`.
-- `COMPETENCY_GRAPH.md` — written by `divide`.
+- `PROJECT_MAP.yaml` — written once by `init`.
+- `ROLE_MATRIX.yaml`, `TASK_MAP.yaml` — written by `helicopter`, refreshed by `regroup`/`metamorphose`.
+- `COMPETENCY_GRAPH.yaml` — written by `divide`.
 - `SKILL_TRAITS.md` — written by `evolve`.
+- `.last_audit_sha` — written by `audit`, so the next run can diff instead of re-reading whole.
+- `ROUTINES.md` — an index of scripts written by `routinize`.
+- `scripts/local/` — the actual scripts `routinize` generates, per project.
 
 An `update` is a `git pull` against tracked files only, so none of the above are ever at risk of
 being overwritten, reset, or leaked into this repository's history.

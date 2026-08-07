@@ -4,8 +4,13 @@
 BACKLOG.md
 DELEGATE_LOG.md
 RESEARCH_LOG.md
-ROLE_MATRIX.md
-TASK_MAP.md
-COMPETENCY_GRAPH.md
-PROJECT_MAP.md
+ROLE_MATRIX.yaml
+TASK_MAP.yaml
+COMPETENCY_GRAPH.yaml
+PROJECT_MAP.yaml
 SKILL_TRAITS.md
+ROUTINES.md
+.last_audit_sha
+
+# routinize's generated per-project automation scripts — not this skill's own code.
+scripts/local/

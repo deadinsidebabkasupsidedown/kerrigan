@@ -3,9 +3,10 @@ set -euo pipefail
 
 # Pulls the latest kerrigan skill code (SKILL.md, scripts/, reference/) into this
 # installed copy. State files (BACKLOG.md, DELEGATE_LOG.md, RESEARCH_LOG.md,
-# ROLE_MATRIX.md, TASK_MAP.md, COMPETENCY_GRAPH.md) are gitignored in the source
-# repo and are never touched by this — same contract as `npx impeccable update`
-# leaving `.impeccable/config.json` alone.
+# PROJECT_MAP.yaml, ROLE_MATRIX.yaml, TASK_MAP.yaml, COMPETENCY_GRAPH.yaml,
+# SKILL_TRAITS.md, ROUTINES.md, .last_audit_sha, scripts/local/) are gitignored
+# in the source repo and are never touched by this — same contract as
+# `npx impeccable update` leaving `.impeccable/config.json` alone.
 #
 # This is the credential-free equivalent of `npx kerrigan update`: a real git
 # pull against whatever remote this installed copy was cloned from. Publishing
