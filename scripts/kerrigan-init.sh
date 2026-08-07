@@ -8,7 +8,7 @@ set -euo pipefail
 # haiku-tier Agent for the actual PROJECT_MAP.yaml synthesis (the only part
 # of this command that needs judgment: naming ambiguity, one-line purposes).
 
-cd "$(dirname "$0")/../../.."
+cd "$(dirname "$0")/../../../.."
 
 echo "# kerrigan init scan — $(date -u +%Y-%m-%dT%H:%M:%SZ)"
 

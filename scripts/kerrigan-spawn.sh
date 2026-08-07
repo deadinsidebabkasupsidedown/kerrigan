@@ -29,7 +29,7 @@ if [[ ! "$name" =~ ^[a-z0-9]+(-[a-z0-9]+)*$ ]]; then
   exit 1
 fi
 
-cd "$(dirname "$0")/../../.."
+cd "$(dirname "$0")/../../../.."
 out=".claude/agents/${name}.md"
 
 if [[ -f "$out" ]]; then
