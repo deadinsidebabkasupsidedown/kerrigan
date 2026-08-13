@@ -34,3 +34,33 @@ scoping a small UI tweak), the *question* is stable even though the *answer* cha
 `/kerrigan:clarify`'s AC cache is for: skip re-deriving the same small question set from scratch on
 the tenth occurrence of a task shape that's been seen nine times before, without skipping the
 actual question — the user still answers every time, just against a template that's already right.
+
+## Where this gate applies
+
+This is not a skill that fires on its own and hopes the right moment lines up — every skill in
+this plugin whose primary input is a free-text task/idea/description applies this gate itself,
+before the step that actually spends real work on that input (an agent dispatch, a swarm launch,
+a routing call), not after:
+
+- **`/kerrigan:delegate`** — before its routing dispatch. A `haiku` call is still a real dispatch;
+  routing a vague task just produces a vague route.
+- **`/kerrigan:orchestrate`** — before handing a free-text description to `decompose`.
+  `decompose`'s own product-manager dispatch shouldn't be the first thing that discovers the
+  description was too thin to use — and a swarm launched from it is much more expensive to have
+  gotten wrong.
+- **`/kerrigan:vibe`** — before its grounding check. Vagueness and lack of grounding are different
+  problems; vagueness is the cheaper one to catch first, before `research`/`mvp` spend anything on
+  an idea that isn't concrete yet regardless of how well-grounded it is.
+- **`/kerrigan:mvp`** — before its product-manager dispatch.
+- **`/kerrigan:research`** and **`/kerrigan:spawn`** already open with their own version of this
+  same check (clarify-if-topic-unclear, ask-if-description-too-thin) — that's this gate applied
+  inline because their kind of "vague" is domain-specific enough not to benefit from the AC
+  cache's reuse (a research topic or a role description rarely repeats in the same shape twice).
+  No double-gating needed there.
+- **`/kerrigan:decompose`**'s own questionnaire branch is a *different* gate — business-blocked,
+  not vague-worded — see its own file for the distinction.
+
+Applying the gate means running `/kerrigan:clarify` on the free-text input — or, for a skill that
+already has its own inline version, applying the same judgment call directly — before the
+expensive step. Skip it, same as `clarify` itself does, whenever the input already names a
+concrete target and done-state.

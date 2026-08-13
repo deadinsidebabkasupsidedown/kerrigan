@@ -28,7 +28,12 @@ happens via delegated agents, never by editing project files directly in the mai
      4 below). `[OPERATOR]` items can't be run by a swarm — list them to the user instead of
      silently dropping them (point at `## Operator Summary` for what's needed). If items aren't
      tagged yet (file predates an `audit` pass), run `/kerrigan:audit` first.
-   - Description given → run `/kerrigan:decompose` on it. If decompose returns its atomic-steps
+   - Description given → first apply the clarify gate (see
+     `${CLAUDE_PLUGIN_ROOT}/reference/clarify-first.md`): if the description doesn't already name
+     concrete targets, run `/kerrigan:clarify` on it before spending `decompose`'s own
+     product-manager dispatch on discovering that later — a swarm launched from an ill-defined pool
+     is far more expensive to have gotten wrong than a routing call. Skip when the description is
+     already concrete. Then run `/kerrigan:decompose` on it. If decompose returns its atomic-steps
      JSON array, that's the pool directly. If decompose returns a questionnaire instead, stop here
      — ask the user before spawning anything; a swarm cannot execute a decision it hasn't been
      given.

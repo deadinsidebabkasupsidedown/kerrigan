@@ -10,11 +10,17 @@ stage by hand. Stops at build-ready — it does not spawn the execution swarm it
 `/kerrigan:orchestrate`'s explicit, confirmed-before-spawning job (see its step 3), kept separate
 on purpose since swarms are expensive and touch real code.
 
-1. **Ground it, if it needs grounding.** If the idea isn't already anchored in existing vision/prior
-   art, run `/kerrigan:research` on it first. This inherits `research`'s own step 1 clarify-if-
-   unclear gate — vibe doesn't skip that just because it's chaining commands; a swarm run is still
-   expensive to waste on the wrong question. Skip this stage if the idea is already well-grounded
-   (a clear extension of something in `docs/vision/` or `docs/ROADMAP.md`).
+1. **Clarify, then ground, if either is needed — two different problems.** First: is the idea
+   itself concrete, independent of whether it's grounded in existing vision? Per
+   `${CLAUDE_PLUGIN_ROOT}/reference/clarify-first.md`, an idea can be perfectly well-grounded and
+   still be vaguely worded — "improve the marketplace" fits an existing vision doc without saying
+   what to actually build. Run `/kerrigan:clarify` on it first if so; skip when the idea already
+   names something concrete enough for `mvp` to scope. Second, separately: if the (now-concrete)
+   idea isn't already anchored in existing vision/prior art, run `/kerrigan:research` on it. This
+   inherits `research`'s own step 1 clarify-if-unclear gate — vibe doesn't skip that just because
+   it's chaining commands; a swarm run further down the chain is still expensive to have started
+   from the wrong question. Skip this second stage if the idea is already well-grounded (a clear
+   extension of something in `docs/vision/` or `docs/ROADMAP.md`).
 
 2. **Scope it.** Run `/kerrigan:mvp` on the (now-grounded) idea to produce a minimal viable
    configuration and a short post-MVP roadmap.

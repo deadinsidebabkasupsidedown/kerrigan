@@ -13,7 +13,15 @@ doing anything `[OPERATOR]`.
    `[AGENT]`-tagged item in `BACKLOG.md`'s `NOW` section (run `/kerrigan:audit` first if items
    aren't tagged yet). If `NOW` has no `[AGENT]` item, say so and stop.
 
-2. **Route-find cheaply, under supervision.** This step exists to save tokens: don't burn your own
+2. **Apply the clarify gate before routing anything.** Per
+   `${CLAUDE_PLUGIN_ROOT}/reference/clarify-first.md`: if the captured task doesn't already name a
+   concrete target and done-state — "fix the thing", "improve X", anything a routing agent would
+   have to guess the specifics of — run `/kerrigan:clarify` on it first and use its resulting
+   concrete AC as the task text for every step below. Skip this entirely when the task is already
+   concrete (a specific file/element/value and a way to tell it worked) — step 3's `haiku` dispatch
+   is still a real dispatch, and routing a vague task just produces a vague route.
+
+3. **Route-find cheaply, under supervision.** This step exists to save tokens: don't burn your own
    (larger) context matching skills/agents by hand. Dispatch an `Agent` call with `model: "haiku"`
    (foreground, junior instance, you supervise its output) carrying: the task text, the list of
    available skills, and the list of available agent types (the full current `.claude/agents/*.md`
@@ -25,16 +33,16 @@ doing anything `[OPERATOR]`.
    is narrow/high-volume enough that a `COMPETENCY_GRAPH.yaml` split beats the closest broad role,
    that's also a valid recommendation for the junior to make.
 
-3. **Confirm the route yourself.** Sanity-check the junior's pick against what you actually know
+4. **Confirm the route yourself.** Sanity-check the junior's pick against what you actually know
    about the project (e.g. never route anything toward payments/escrow — permanent non-goal, see
-   `BACKLOG.md`'s `DEFERRED` bucket). Overrule it if wrong; note the override when you log (step 6).
+   `BACKLOG.md`'s `DEFERRED` bucket). Overrule it if wrong; note the override when you log (step 7).
 
-4. **File it in the backlog.** Add one line to `BACKLOG.md`'s `NOW` section, tagged `[AGENT]` or
+5. **File it in the backlog.** Add one line to `BACKLOG.md`'s `NOW` section, tagged `[AGENT]` or
    `[OPERATOR]` per `audit`'s criteria, with the chosen route noted in parentheses (e.g. "(via
    impeccable)"). If it turns out `[OPERATOR]`-only, stop here and surface it to the user instead
    of executing — delegate never makes a call that isn't yours to make.
 
-5. **Execute via the confirmed route.**
+6. **Execute via the confirmed route.**
    - Route is an existing skill → invoke it directly (`Skill` tool) with the task as its argument.
    - Route is an agent role → dispatch it (`Agent` tool, normal model tier — the junior/haiku
      instance was only for routing, not for doing the work). Use `isolation: "worktree"` for
@@ -42,14 +50,14 @@ doing anything `[OPERATOR]`.
      need the live dev server (e.g. `ux-designer` iterating in a browser) or that only produce a
      standalone doc (e.g. a research-only role writing to `docs/`, nothing tracked at risk).
 
-6. **Log — one line, nothing else, via script.** Call
+7. **Log — one line, nothing else, via script.** Call
    `${CLAUDE_PLUGIN_ROOT}/scripts/kerrigan-log.sh delegate "<task, ≤10 words>" "<route used>"
    "<duration>" "<tokens>"` — the script owns the timestamp and separator formatting, so this step
    is a mechanical call, not a model-authored line. No prose recap, no reasoning dump — this is a
    cost ledger, not a report. Token figures are best-effort: no tool in this environment exposes
    exact per-agent usage, so pass a figure only if an agent actually self-reports one, otherwise
-   pass `n/a` — never invent a number. Duration is real: note the wall-clock time between step 2
-   starting and step 5 finishing.
+   pass `n/a` — never invent a number. Duration is real: note the wall-clock time between step 3
+   starting and step 6 finishing.
 
-7. **Close the loop.** Once execution finishes (or a branch is ready for review), update/remove
+8. **Close the loop.** Once execution finishes (or a branch is ready for review), update/remove
    the `BACKLOG.md` line — don't leave a stale entry claiming something is still `NOW`.
