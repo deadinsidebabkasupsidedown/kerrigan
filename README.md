@@ -23,7 +23,7 @@ snapshots are written as flat YAML instead of prose Markdown, subagent dispatche
 slice of a doc that's actually needed (headers, diffs, a single section) instead of full files, and
 cheap routing/synthesis steps run on the `haiku` model tier rather than the default.
 
-Seventeen commands, in seven groups:
+Eighteen commands, in eight groups:
 
 | Group | Command | What it does |
 |---|---|---|
@@ -42,6 +42,7 @@ Seventeen commands, in seven groups:
 | | `delegate <task>` | Routes, files, and executes one task end to end via the cheapest good route. Routing runs on `haiku`; the log line is appended via `kerrigan-log.sh`. |
 | | `research <topic>` | Spawns a small swarm of research angles and synthesizes a vision/concept/research doc. Subagents are forbidden from writing files; one synthesis pass. |
 | | `summarize` | Rebuilds the project's documentation navigation index from what's actually on disk, by grepping titles/status lines rather than reading full files. |
+| Context & architecture | `slice` | Refreshes `SUMMARY.md` (project root) and a `*.slice.md` per key code directory — the standing architecture map any coding task, `/kerrigan`-driven or not, orients from before exploring cold. Scanning and retrieval are plain scripts (`kerrigan-slice-scan.sh`, `kerrigan-slice-get.sh`), callable directly without invoking this skill at all. |
 | Automation | `routinize <description>` | Auto-generates a local script for a repeated mechanical operation — takes the model fully out of the loop for it going forward. |
 | Meta-orchestration | `vibe <idea>` | Autonomous chain — `research → mvp → decompose → spawn → audit` — taking an abstract idea to 100% build-ready without spawning the execution swarm itself. |
 
@@ -102,6 +103,12 @@ repository's history:
 
 An `update` is a `git pull` against tracked files only, so none of the above are ever at risk of
 being overwritten, reset, or leaked into this repository's history.
+
+`SUMMARY.md` and every `*.slice.md` that `slice` writes are the one deliberate exception to this
+whole split: they live in the *installing project's* own tree (project root, and inside its own
+code directories), not in `.claude/skills/kerrigan/`, and they're meant to be committed to that
+project's own history like any other doc — the same category `docs/README.md` (written by
+`summarize`) is already in.
 
 ## Adapting to a new project
 

@@ -1,11 +1,11 @@
 ---
 name: kerrigan
-description: Kanban-style backlog management, swarm orchestration, agent-roster management, documentation research, and light automation. Triggers on `/kerrigan init` (first-run bootstrap — maps the project's docs/roster/history without overwriting any of them), `/kerrigan backlog` (prints the compact pending-work list), `/kerrigan audit` (general audit that re-sorts BACKLOG.md), `/kerrigan helicopter` (birds-eye snapshot — role matrix + task-relationship model), `/kerrigan regroup` (rebalances the roster against the latest helicopter snapshot), `/kerrigan evolve` (reconciles this skill's own behavior against every other installed skill, marking redundant capability), `/kerrigan spawn <description>` (adds a new, clearly-scoped agent to the roster), `/kerrigan metamorphose` (rebuilds the roster from a tag cloud extracted across every current agent), `/kerrigan divide [role]` (writes the lazily-consulted role-fission graph), `/kerrigan decompose <item>` (breaks one task into atomic steps or a user questionnaire), `/kerrigan mvp <feature description>` (scopes a minimal viable configuration plus a brief roadmap), `/kerrigan orchestrate [description]` (swarm-executes selected tasks), `/kerrigan delegate <task>` (routes + files + executes one task end to end), `/kerrigan research <topic>` (swarm-researches a topic into a doc), `/kerrigan summarize` (rebuilds the docs navigation head-file), `/kerrigan routinize <description>` (auto-generates a local script for a repeated mechanical operation, removing the model from the loop for it going forward), and `/kerrigan vibe <idea>` (autonomous meta-orchestrator chaining research → mvp → decompose → spawn → audit to take an abstract idea to 100% build-ready). Use whenever the user asks "what's left", wants the project mapped for the first time, wants the backlog reviewed, wants a birds-eye snapshot, wants the roster reconciled against other skills or rebuilt from its actual competencies, wants a new agent added, wants a big task broken down, wants an MVP scoped, wants several tasks worked in parallel, wants one task handed off, wants a topic researched, wants the docs made navigable again, wants a repeated manual operation turned into a script, or wants a raw idea driven end to end to buildable.
+description: Kanban-style backlog management, swarm orchestration, agent-roster management, documentation research, and light automation. Triggers on `/kerrigan init` (first-run bootstrap — maps the project's docs/roster/history without overwriting any of them), `/kerrigan backlog` (prints the compact pending-work list), `/kerrigan audit` (general audit that re-sorts BACKLOG.md), `/kerrigan helicopter` (birds-eye snapshot — role matrix + task-relationship model), `/kerrigan regroup` (rebalances the roster against the latest helicopter snapshot), `/kerrigan evolve` (reconciles this skill's own behavior against every other installed skill, marking redundant capability), `/kerrigan spawn <description>` (adds a new, clearly-scoped agent to the roster), `/kerrigan metamorphose` (rebuilds the roster from a tag cloud extracted across every current agent), `/kerrigan divide [role]` (writes the lazily-consulted role-fission graph), `/kerrigan decompose <item>` (breaks one task into atomic steps or a user questionnaire), `/kerrigan mvp <feature description>` (scopes a minimal viable configuration plus a brief roadmap), `/kerrigan orchestrate [description]` (swarm-executes selected tasks), `/kerrigan delegate <task>` (routes + files + executes one task end to end), `/kerrigan research <topic>` (swarm-researches a topic into a doc), `/kerrigan summarize` (rebuilds the docs navigation head-file), `/kerrigan routinize <description>` (auto-generates a local script for a repeated mechanical operation, removing the model from the loop for it going forward), `/kerrigan vibe <idea>` (autonomous meta-orchestrator chaining research → mvp → decompose → spawn → audit to take an abstract idea to 100% build-ready), and `/kerrigan slice` (refreshes `SUMMARY.md` at the project root plus a `*.slice.md` per key code directory — the standing architecture map every other command, and any plain coding task in this project, orients from before exploring cold). Any task that is about to write or edit code — with or without an explicit `/kerrigan` invocation — should run `.claude/skills/kerrigan/scripts/kerrigan-slice-get.sh <path>` directly via `Bash` first; it needs no model call and no skill invocation, and its output is usually enough to skip an open-ended tree walk. Use whenever the user asks "what's left", wants the project mapped for the first time, wants the backlog reviewed, wants a birds-eye snapshot, wants the roster reconciled against other skills or rebuilt from its actual competencies, wants a new agent added, wants a big task broken down, wants an MVP scoped, wants several tasks worked in parallel, wants one task handed off, wants a topic researched, wants the docs made navigable again, wants a repeated manual operation turned into a script, or wants a raw idea driven end to end to buildable.
 user-invocable: true
-argument-hint: "init | backlog | audit | helicopter | regroup | evolve | spawn <description> | metamorphose | divide [role] | decompose <item> | mvp <feature description> | orchestrate [free-text description] | delegate <task> | research <topic> | summarize | routinize <description> | vibe <idea>"
+argument-hint: "init | backlog | audit | helicopter | regroup | evolve | spawn <description> | metamorphose | divide [role] | decompose <item> | mvp <feature description> | orchestrate [free-text description] | delegate <task> | research <topic> | summarize | slice | routinize <description> | vibe <idea>"
 ---
 
-Seventeen subcommands, in seven groups:
+Eighteen subcommands, in eight groups:
 
 - **Setup** — `init` (first-run bootstrap: maps the project without overwriting any of its docs;
   scanning is offloaded to `kerrigan-init.sh`, synthesis runs on the `haiku` tier).
@@ -30,6 +30,10 @@ Seventeen subcommands, in seven groups:
   `kerrigan-log.sh`), `research` (swarm-research a topic into a doc — subagents forbidden from
   writing files, one synthesis pass), `summarize` (rebuild the docs navigation head-file by
   grepping headers, never reading full file bodies).
+- **Context & architecture** — `slice` (refresh `SUMMARY.md` + a `*.slice.md` per key code
+  directory, so any coding task orients from a compact map instead of an open-ended tree walk;
+  scanning offloaded to `kerrigan-slice-scan.sh`, retrieval to `kerrigan-slice-get.sh` — both
+  callable directly without invoking this skill at all).
 - **Automation** — `routinize` (auto-generate a local script for a repeated mechanical operation,
   so the model is fully out of the loop for it afterward).
 - **Meta-orchestration** — `vibe` (autonomous chain: research → mvp → decompose → spawn → audit,
@@ -649,6 +653,77 @@ directory.
 Natural trigger points: after a `research` run adds a new file, or whenever the user asks for it
 directly. Not on a schedule — same reasoning as the backlog review cadence note below.
 
+## `/kerrigan slice`
+
+Refreshes the project's standing architecture map: `SUMMARY.md` at the project root, and one
+`<dir>.slice.md` per key code directory. This is what lets any coding task — this skill's own
+commands, or a plain Claude Code session with no `/kerrigan` invocation at all — orient in one
+script call plus a couple of short file reads instead of an open-ended tree walk. Unlike every
+other file this skill writes, `SUMMARY.md` and `*.slice.md` live in the *project's* tree, not this
+skill's own directory — they're meant to be committed like any other project doc (see
+"`SUMMARY.md` / `*.slice.md`" below for why that's different from everything else this skill
+generates). See "Context economy" below for how these are meant to be consumed day to day, not
+just produced here.
+
+1. **Scan mechanically, no model call.** Run
+   `.claude/skills/kerrigan/scripts/kerrigan-slice-scan.sh` — it finds every "key" directory
+   (three or more recognized source files directly inside, or a crate/package manifest), and for
+   each one plus the root reports `MISSING` / `STALE` / `CURRENT` by comparing the `sha=` marker
+   embedded in the existing slice's first line against the last commit that actually touched that
+   directory (plus any uncommitted changes there, minus the slice file's own not-yet-committed
+   presence). Directories already `CURRENT` cost nothing beyond this scan — they're never
+   re-dispatched.
+
+2. **Skip straight to step 5 if everything reports `CURRENT`.** The common case (nothing changed
+   since the last `/kerrigan slice` run) should cost exactly one script call and no model dispatch
+   at all — same discipline as `orchestrate` step 1's reconcile-first pattern.
+
+3. **Batch by cluster, not by leaf.** Group `MISSING`/`STALE` directories by their immediate parent
+   (e.g. every `apps/web/src/pages/*` child that needs work goes in one batch) rather than
+   dispatching one `Agent` call per directory — one comprehension pass over a parent's structure
+   already covers what its children need, the same one-agent-per-leaf waste `orchestrate` step 4
+   already avoids for task assignment. Dispatch one `Agent` call per batch (default model tier —
+   this needs real code comprehension, not naming/digest work, so it isn't a `haiku` candidate the
+   way `init`'s synthesis is), `run_in_background: true`, no worktree isolation needed (doc-only
+   writes, same reasoning as `delegate` step 5's isolation-skip for standalone docs). Each dispatch
+   gets: the batch's file listing (from the scan), the `sha=` value the scan already computed per
+   directory (embed it verbatim — computing shas is a mechanical concern, not something to
+   re-derive per file), and this format for every slice it writes:
+   ```
+   <!-- kerrigan-slice: sha=<sha> generated=<ISO date> -->
+   # <path>
+
+   <one-sentence purpose>
+
+   ## Files
+   - <file> — <one-line purpose>
+   ...
+
+   ## Depends on / used by
+   - depends on: <paths>
+   - used by: <paths>
+
+   ## Conventions
+   - <only if genuinely non-obvious — omit the whole section otherwise>
+   ```
+   Terse throughout (see "Writing it down" below) — a slice is a map, not an essay; well under 200
+   words unless the directory is genuinely large.
+
+4. **Wait for every batch**, then write/refresh `SUMMARY.md` at the project root yourself — cheap
+   aggregation over slices that now exist, so this doesn't need its own `Agent` dispatch: stack
+   (from the scan's stack markers), top-level layout (one line per top-level dir, pointing at its
+   slice or sub-slices), key entry points, a build/run pointer (to `README.md`, not duplicated
+   here), and a flat table of every key directory → one-line purpose (pulled from each slice's own
+   first content line, not re-synthesized). First line is the marker:
+   `<!-- kerrigan-slice: sha=<HEAD sha from the scan> generated=<ISO date> -->`.
+
+5. Report tersely: how many directories were `CURRENT`/`STALE`/`MISSING`, how many batches
+   dispatched, whether `SUMMARY.md` was refreshed.
+
+Natural trigger points: whenever `kerrigan-slice-scan.sh` or `kerrigan-slice-get.sh` reports
+drift, after an `orchestrate` swarm touches new directories, or whenever the user asks directly.
+Not on a schedule — same reasoning as the backlog review cadence note below.
+
 ## `/kerrigan routinize <description of a repeated operation>`
 
 Auto-generates a local script for a mechanical, deterministic operation that keeps getting asked
@@ -712,6 +787,67 @@ since swarms are expensive and touch real code.
 6. Report tersely: the chain actually executed (skipped stages named as skipped, not silently
    omitted), what got written at each stage, and that the result is now visible to `orchestrate`.
    Do not execute the build — that confirmation is `orchestrate`'s to ask for, not vibe's to assume.
+
+## Context economy
+
+Standing operating rules, not a subcommand — every command above, and any plain coding task in a
+project this skill is installed in, follows these:
+
+- **Orient from slices first, escalate to full reads only when a slice can't answer the
+  question.** Before exploring a directory cold, run
+  `.claude/skills/kerrigan/scripts/kerrigan-slice-get.sh <path>` directly via `Bash` — no need to
+  invoke this skill for that, it's a standalone script with no model cost of its own. It prints
+  `SUMMARY.md` plus every `*.slice.md` from the project root down to `<path>`'s directory, each
+  flagged `(current)` / `(stale)` / missing. If what it printed already answers "what does this
+  directory do and how does it fit," stop there — don't also `Read` every file in the directory to
+  double-check what the slice already said. A `(stale)`/missing flag is a signal to run
+  `/kerrigan slice`, not a reason to fall back to a full manual tree walk instead.
+- **Pull only what a step actually needs.** A header, a diff, a single section — not a whole file
+  — whenever that settles the question. Every command above with a "dispatched with X, not the
+  full file" note (`audit`, `helicopter`, `mvp`, `summarize`, `slice`) is this rule applied once
+  already; treat it as the default posture, not a list of exceptions. A full read is for when a
+  slice/header/diff genuinely can't answer the question — not the opening move.
+- **Write down what would otherwise be re-derived.** `PROJECT_MAP.yaml`, `ROLE_MATRIX.yaml`,
+  `TASK_MAP.yaml`, `.last_audit_sha`, and now `SUMMARY.md`/`*.slice.md` all exist so a later step
+  reads one compact fact instead of re-scanning the whole project to re-learn something already
+  on record. If a task is about to re-derive something already written down somewhere in this
+  list, read that instead of re-deriving it.
+- **Keep working context proportional to the task, not maximal.** A one-file bug fix doesn't need
+  the whole architecture loaded; a cross-cutting change does. Pull in exactly the slice(s) covering
+  the directories actually touched — once `SUMMARY.md`'s top section has answered "where does this
+  live," it doesn't also need re-reading for a single-line fix.
+- **Phase a genuinely large task**: get oriented, then plan, then execute, as separate passes
+  rather than one thread accumulating everything at once. `orchestrate`'s reconcile-then-dispatch
+  split and `vibe`'s staged chain are this same rule already applied at the command level — it
+  holds for a single large coding task too, not only for this skill's own multi-step commands.
+
+## Writing it down
+
+Also standing, not a subcommand — applies to every generated doc (`SUMMARY.md`, `*.slice.md`,
+audit summaries, delegate/research logs) and every chat reply this skill produces:
+
+- State the finding, not the process of finding it. A slice's `## Files` line is `<file> — <what
+  it does>`, not "after reviewing this file, it appears to primarily handle...".
+- Every sentence should be doing something the reader needs — cut throat-clearing ("it's worth
+  noting that...", "let's take a look at..."), cut hedging that isn't actually uncertainty, cut
+  restating the question back before answering it.
+- Default length is however long the fact takes to state — usually short. Go longer only when the
+  user explicitly asks for detail, or the finding is genuinely complex enough that a shorter
+  version would lose the substance. "Report tersely," which appears throughout the command list
+  above, is shorthand for this rule — not a special case per command.
+- Governs generated prose and chat replies, not code style, and not verbatim quotes from source
+  material (a research doc citing a source's own words is not this rule's target).
+
+## `SUMMARY.md` / `*.slice.md`
+
+The one deliberate exception to "this skill's output lives in its own directory": `SUMMARY.md`
+(project root) and every `<dir>.slice.md` (written by `/kerrigan slice`) live in the *project's*
+own tree, get committed to the project's own history, and are meant to be read directly by name —
+same category as `docs/README.md` (written by `summarize`), not the same category as
+`ROLE_MATRIX.yaml`/`TASK_MAP.yaml`/etc. below. `init`'s "never writes to, nor overwrites, any
+project documentation" rule doesn't apply to `slice` — writing real, committed project
+documentation is `slice`'s entire job, the same way it's already `research`'s job for
+`docs/vision/`, `docs/design/`, `docs/research/`.
 
 ## Maintaining `BACKLOG.md`
 
