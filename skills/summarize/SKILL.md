@@ -11,8 +11,8 @@ second index per directory.
 
 1. Enumerate the doc tree: `docs/vision/*.md`, `docs/adr/*.md`, `docs/research/*.md`,
    `docs/design/*.md`, `docs/api/*.md`, plus `docs/architecture.md`, `docs/ROADMAP.md`,
-   `docs/PROJECT_ANALYSIS.md`, and (outside `docs/`) `PROJECT_PLAN.md` and this plugin's
-   `BACKLOG.md`.
+   `docs/PROJECT_ANALYSIS.md`, `docs/mcp-setup.md` (written by `/kerrigan:mcp`, if present), and
+   (outside `docs/`) `PROJECT_PLAN.md` and this plugin's `BACKLOG.md`.
 2. `docs/vision/README.md` and `docs/adr/README.md` already curate their own descriptions — reuse
    those tables verbatim rather than re-summarizing from scratch (avoids drift between two
    descriptions of the same doc). For `docs/research/` and `docs/design/`, which have no index of

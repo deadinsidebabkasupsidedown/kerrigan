@@ -28,13 +28,14 @@ this is a real multi-skill plugin — invoking one command only ever loads that 
 `SKILL.md`, not the other seventeen. `reference/context-economy.md` and `reference/writing-style.md`
 state these as standing rules, not habits repeated per command.
 
-Nineteen commands, in nine groups. Every command is a separate skill, invoked as
+Twenty commands, in ten groups. Every command is a separate skill, invoked as
 `/kerrigan:<name>` (see [Command namespacing](#command-namespacing) below for why):
 
 | Group | Command | What it does |
 |---|---|---|
 | Setup | `init` | First-run bootstrap — maps the project's docs/roster/history without overwriting any of it. Scanning runs via `kerrigan-init.sh`; synthesis runs on `haiku`. |
 | Request quality | `clarify` | Turns a vague change/build request ("paint the button") into a concrete, checkable acceptance criterion before any action, per Claude Code's own best-practices guidance. Caches question templates per task shape (`kerrigan-ac-lookup.sh`/`kerrigan-ac-save.sh`, no model call for the cache check) so a recurring task type doesn't re-derive its question set from scratch. Skips entirely for requests that are already concrete, or exploratory. |
+| Integrations | `mcp <what you want connected>` | Interviews the user about an external tool/service to connect (reusing the same AC cache as `clarify`), verifies a real MCP server exists for it (never guesses a package/URL from memory), gets explicit commitment before configuring anything, writes it via the real `claude mcp add` CLI at the right scope, and leaves a `docs/mcp-setup.md` TODO for whatever only the human can do (a token, an OAuth sign-in). |
 | Status / analysis | `backlog` | Prints the current backlog as-is — a status check, not a report, no model call. |
 | | `audit` | Re-sorts and re-tags `BACKLOG.md`: flags weak/stale/underspecified items, splits every line into agent-doable vs. operator-only. Dispatches ADR/vision doc headers and a `git diff` since the last audit, not full files. |
 | | `helicopter` | Birds-eye snapshot — synthesizes the backlog and recent project activity into a role-workload matrix and a task-relationship model, written as YAML. |

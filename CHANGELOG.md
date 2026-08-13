@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.1.0 — 2026-08-13
+
+- Added `/kerrigan:clarify`: gates vague change/build requests behind a small, cached
+  acceptance-criteria interview before any action, grounded in Claude Code's best-practices doc.
+  Wired explicitly into `delegate`, `orchestrate`, `vibe`, and `mvp` — each now applies the gate
+  before its own expensive dispatch, not just relying on `clarify`'s own autonomous trigger.
+  `reference/clarify-first.md` documents where the gate applies and why.
+- Added `/kerrigan:mcp`: interviews the user (via the same AC cache as `clarify`) about an
+  external tool/service to connect, verifies a real MCP server exists for it before proposing
+  anything, gets explicit commitment, configures it via the real `claude mcp add` CLI at the right
+  scope, and writes a `docs/mcp-setup.md` TODO for whatever step only a human can do. Indexed by
+  `summarize`.
+- These three additions were developed across several commits without bumping `version`; this
+  entry covers all of them as one release.
+
 ## 1.0.0 — 2026-08-13
 
 **Breaking:** restructured from a single root `SKILL.md` (invoked as `/kerrigan <subcommand>`)
