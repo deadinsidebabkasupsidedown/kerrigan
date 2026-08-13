@@ -1,0 +1,71 @@
+---
+description: Spawns a swarm of specialized agents that work multiple tasks concurrently, each in its own isolated git worktree. Use when the user wants several tasks worked in parallel.
+user-invocable: true
+argument-hint: "[free-text description]"
+---
+
+Spawns a swarm of specialized agents that work multiple tasks **concurrently**, each in its own
+isolated git worktree. This is the only skill in this plugin that executes work — everything below
+happens via delegated agents, never by editing project files directly in the main thread.
+
+1. **Refresh the pool first — mechanically before ever reaching for a model.** Task execution is
+   the trigger point for keeping `BACKLOG.md` honest (there is no cron for this — see
+   `${CLAUDE_PLUGIN_ROOT}/reference/backlog-format.md`). Run
+   `${CLAUDE_PLUGIN_ROOT}/scripts/kerrigan-reconcile.sh` first: it diffs `BACKLOG.md`'s `NOW` items
+   against recent commit subjects (possibly-shipped) and `PROJECT_PLAN.md`'s `## Next`
+   (missing-from-backlog) with plain text matching, no model call. If it exits 0 ("no drift
+   detected"), skip straight to step 2 — the common case costs nothing beyond the script. Only if
+   it exits 1 with findings, dispatch a `product-manager` agent (foreground, brief — hand it the
+   script's findings directly, ask it to confirm and apply, under 150 words) and wait for it. This
+   is a lightweight reconcile either way, not a full pass — use `/kerrigan:audit` for the
+   structural/ordering/operator-tagging rework. Skip this step entirely only if the user's
+   description makes no reference to backlog items at all (a fully self-contained ad-hoc request).
+
+2. **Build the task pool.** The pool is always the same shape: the JSON array `/kerrigan:decompose`
+   step 2 defines (`id`/`title`/`role`/`description`/`files_hint`).
+   - No description given → derive that array from `BACKLOG.md`'s `NOW` section, **`[AGENT]`-tagged
+     items only** (one entry per line: `id` from the line's tag/index, `role` inferred same as step
+     4 below). `[OPERATOR]` items can't be run by a swarm — list them to the user instead of
+     silently dropping them (point at `## Operator Summary` for what's needed). If items aren't
+     tagged yet (file predates an `audit` pass), run `/kerrigan:audit` first.
+   - Description given → run `/kerrigan:decompose` on it. If decompose returns its atomic-steps
+     JSON array, that's the pool directly. If decompose returns a questionnaire instead, stop here
+     — ask the user before spawning anything; a swarm cannot execute a decision it hasn't been
+     given.
+
+3. **Let the user pick.** Render the JSON pool as a numbered list (`id`. `title` — `role`) for the
+   chat and ask which items to run. Pools can exceed 4 items (AskUserQuestion caps at 4 options), so
+   ask conversationally rather than forcing the AskUserQuestion tool — e.g. "which of these should
+   I run concurrently? (numbers, or 'all')". Never auto-select and start burning agent runs without
+   this confirmation — swarms are expensive and touch real code.
+
+4. **Assign one agent role per selected task**, by task nature (already tagged as `role` in the
+   JSON pool when it came from `decompose`; this is the heuristic for the `NOW`-section-derived
+   case, and a sanity check on the tagged case):
+   - Well-specified backend work following existing patterns → `dev-linear`
+   - Exploratory/spike/new-dependency/unclear-architecture work → `dev-rnd`
+   - Navigation, layout, interaction, design-system work → `ux-designer`
+   - Needs external/market/legal/library research → `project-researcher`
+   - Needs prioritization or "what/why", not "how" → `product-manager`
+   That's the base five, not the ceiling — check `.claude/agents/*.md` for what `spawn` has added
+   and route to a better-fitting spawned role when one exists. If a task doesn't clearly fit any
+   current role, or it's narrow/high-volume enough that a cheaper split is worth it, consult
+   `COMPETENCY_GRAPH.yaml` before forcing it into the closest broad role (see
+   `${CLAUDE_PLUGIN_ROOT}/reference/roster-management.md` for the exact trigger and format). If
+   nothing fits even after checking both, say so and ask rather than guessing.
+
+5. **Launch the swarm.** One message, one `Agent` tool call per selected task, all in parallel,
+   each with `isolation: "worktree"` and `run_in_background: true` (per-agent isolation is required
+   — multiple agents editing the same working tree concurrently will corrupt each other's edits).
+   Each prompt must be fully self-contained (the agent has no memory of this conversation): state
+   the goal, the specific files/context already known, and why the task matters. Do not write
+   "based on the backlog, fix X" — write what X actually is.
+
+6. **Report and don't fabricate.** Tell the user the swarm is running and roughly what each agent
+   is doing. Do not predict or invent results — each agent's completion notification arrives later,
+   in its own turn. When an agent isolated to a worktree finishes with changes, it reports back a
+   branch/path; surface those to the user for review/merge, don't merge unilaterally.
+
+7. **Close the loop.** Once the user has merged (or explicitly abandoned) a swarm member's branch,
+   dispatch `product-manager` once more to update `BACKLOG.md`/`PROJECT_PLAN.md` for what shipped
+   — same reasoning as step 1, applied to the outcome instead of the input.

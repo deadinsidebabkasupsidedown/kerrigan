@@ -1,10 +1,10 @@
 # kerrigan
 
-A [Claude Code](https://claude.com/claude-code) skill for kanban-style backlog management, swarm
+A [Claude Code](https://claude.com/claude-code) plugin for kanban-style backlog management, swarm
 orchestration across specialized subagents, agent-roster management, documentation research, and
 light automation on a single project.
 
-It is a separately versioned, independently installable and updatable skill — the same
+It is a separately versioned, independently installable and updatable plugin — the same
 relationship the [`impeccable`](https://www.npmjs.com/package/impeccable) design skill has to the
 projects that use it, rather than something hand-copied into one project's `.claude/skills/`.
 
@@ -15,15 +15,21 @@ orchestration loop: it reads what's actually pending, decides who (which agent r
 each piece, and either hands work off one task at a time or spins up a concurrent swarm — each
 agent isolated in its own git worktree so unattended runs stay reversible. It also manages its
 own roster over time — adding, splitting, and rebalancing agent roles as the project's real needs
-change — and reconciles its own behavior against whatever other skills are installed alongside it.
+change — reconciles its own behavior against whatever other skills are installed alongside it, and
+maintains a standing architecture map (`SUMMARY.md` + per-directory `*.slice.md`) so any coding
+task, `/kerrigan`-driven or not, orients from a compact map instead of an open-ended tree walk.
 
 Every command is built to spend as little model reasoning as it can get away with: mechanical
 scanning/extraction/logging is pushed into small local scripts under `scripts/`, machine-consulted
 snapshots are written as flat YAML instead of prose Markdown, subagent dispatches carry only the
-slice of a doc that's actually needed (headers, diffs, a single section) instead of full files, and
-cheap routing/synthesis steps run on the `haiku` model tier rather than the default.
+slice of a doc that's actually needed (headers, diffs, a single section) instead of full files,
+cheap routing/synthesis steps run on the `haiku` model tier rather than the default, and — because
+this is a real multi-skill plugin — invoking one command only ever loads that command's own
+`SKILL.md`, not the other seventeen. `reference/context-economy.md` and `reference/writing-style.md`
+state these as standing rules, not habits repeated per command.
 
-Eighteen commands, in eight groups:
+Eighteen commands, in eight groups. Every command is a separate skill, invoked as
+`/kerrigan:<name>` (see [Command namespacing](#command-namespacing) below for why):
 
 | Group | Command | What it does |
 |---|---|---|
@@ -32,7 +38,7 @@ Eighteen commands, in eight groups:
 | | `audit` | Re-sorts and re-tags `BACKLOG.md`: flags weak/stale/underspecified items, splits every line into agent-doable vs. operator-only. Dispatches ADR/vision doc headers and a `git diff` since the last audit, not full files. |
 | | `helicopter` | Birds-eye snapshot — synthesizes the backlog and recent project activity into a role-workload matrix and a task-relationship model, written as YAML. |
 | | `regroup` | Rebalances the agent-roster's competency matrix against the latest `helicopter` snapshot. Only opens the competency graph if a split candidate actually surfaces. |
-| Self-management | `evolve` | Reconciles this skill's own behavior against every other installed skill, marking capability that's redundant with one of them. Reads only their frontmatter. |
+| Self-management | `evolve` | Reconciles this plugin's own behavior against every other installed skill, marking capability that's redundant with one of them. Reads only their frontmatter. |
 | Roster management | `spawn <description>` | Adds a new, clearly-scoped agent to the roster from a text description — infers its tool grants and model tier from precedent, templated via `kerrigan-spawn.sh`. |
 | | `metamorphose` | Rebuilds the whole roster from a tag cloud extracted mechanically (`Grep`/`Bash`) across every current agent's description before any model pass. |
 | | `divide [role]` | Writes a YAML role-fission graph: narrower or cheaper sub-roles a broad role could split into. Deliberately **not** consulted on every routing decision — only when the roster genuinely doesn't fit a task, or economizing is worth it. |
@@ -42,20 +48,22 @@ Eighteen commands, in eight groups:
 | | `delegate <task>` | Routes, files, and executes one task end to end via the cheapest good route. Routing runs on `haiku`; the log line is appended via `kerrigan-log.sh`. |
 | | `research <topic>` | Spawns a small swarm of research angles and synthesizes a vision/concept/research doc. Subagents are forbidden from writing files; one synthesis pass. |
 | | `summarize` | Rebuilds the project's documentation navigation index from what's actually on disk, by grepping titles/status lines rather than reading full files. |
-| Context & architecture | `slice` | Refreshes `SUMMARY.md` (project root) and a `*.slice.md` per key code directory — the standing architecture map any coding task, `/kerrigan`-driven or not, orients from before exploring cold. Scanning and retrieval are plain scripts (`kerrigan-slice-scan.sh`, `kerrigan-slice-get.sh`), callable directly without invoking this skill at all. |
+| Context & architecture | `slice` | Refreshes `SUMMARY.md` (project root) and a `*.slice.md` per key code directory — the standing architecture map any coding task orients from before exploring cold. Scanning and retrieval are plain scripts (`kerrigan-slice-scan.sh`, `kerrigan-slice-get.sh`), callable directly without invoking this skill at all. |
 | Automation | `routinize <description>` | Auto-generates a local script for a repeated mechanical operation — takes the model fully out of the loop for it going forward. |
 | Meta-orchestration | `vibe <idea>` | Autonomous chain — `research → mvp → decompose → spawn → audit` — taking an abstract idea to 100% build-ready without spawning the execution swarm itself. |
 
 Full command semantics — exact algorithms, file formats, and the reasoning behind each step —
-live in [`SKILL.md`](SKILL.md). This README is the map; `SKILL.md` is the territory.
+live in each command's own `skills/<name>/SKILL.md`. This README is the map; the individual skill
+files are the territory. Standing rules that apply across every command live in `reference/`.
 
 ## Requirements
 
-- [Claude Code](https://claude.com/claude-code), with Skill, Agent, and Task-tool support.
+- [Claude Code](https://claude.com/claude-code) v2.1.221 or later (for plugin manifest support),
+  with Skill, Agent, and Task-tool support.
 - `git`.
 - A project with its own `.claude/agents/*.md` custom subagent definitions. `kerrigan` routes
   work to named roles — `dev-linear`, `dev-rnd`, `ux-designer`, `project-researcher`,
-  `product-manager` are the concrete example roster `SKILL.md` ships with; see
+  `product-manager` are the concrete example roster the skills ship with; see
   [Adapting to a new project](#adapting-to-a-new-project) below.
 
 ## Install
@@ -64,13 +72,31 @@ live in [`SKILL.md`](SKILL.md). This README is the map; `SKILL.md` is the territ
 git clone git@github.com:deadinsidebabkasupsidedown/kerrigan.git /path/to/your-project/.claude/skills/kerrigan
 ```
 
-Then run `/kerrigan init` from inside that project, or create the state files by hand (empty is
+Claude Code auto-detects the `.claude-plugin/plugin.json` manifest inside that checkout and loads
+it as a plugin (`kerrigan@skills-dir`) on the next session — no `/plugin install` step needed, and
+nothing to register in a marketplace for local/team use. Run `/reload-plugins` to pick it up
+without restarting if Claude Code is already running.
+
+Then run `/kerrigan:init` from inside that project, or create the state files by hand (empty is
 fine — every command that reads one handles "doesn't exist yet" gracefully):
 
 ```bash
 cd /path/to/your-project/.claude/skills/kerrigan
 touch BACKLOG.md DELEGATE_LOG.md RESEARCH_LOG.md
 ```
+
+## Command namespacing
+
+Every skill a Claude Code plugin ships is namespaced `plugin-name:skill-name`, to prevent name
+collisions between plugins — this is enforced by the platform, not a choice this plugin makes.
+Before this plugin had a `.claude-plugin/plugin.json` manifest, it shipped as a single unnamespaced
+skill (`/kerrigan <subcommand>`, everything dispatched through one `SKILL.md`'s argument parsing).
+Adding the manifest — required for `claude plugin validate`, proper versioning, and eventual
+marketplace distribution — means Claude Code now loads it as a real plugin, and a real plugin's
+skills are always namespaced. Since each subcommand is now its own skill (`skills/backlog/SKILL.md`,
+`skills/slice/SKILL.md`, etc.) rather than one skill named `kerrigan`, the result is the close
+`/kerrigan:backlog`, `/kerrigan:slice` — not the redundant `/kerrigan:kerrigan backlog` a
+single-skill-at-root layout would have produced.
 
 ## Update
 
@@ -80,14 +106,16 @@ touch BACKLOG.md DELEGATE_LOG.md RESEARCH_LOG.md
 
 This runs a real `git pull --ff-only` against whatever remote the installed copy was cloned from
 — the credential-free equivalent of `npx impeccable update`. A real npm-published `npx kerrigan
-update` would need a published package and isn't set up (yet).
+update`, or distribution through a proper `/plugin marketplace add` + `/plugin update` flow, would
+need a published package/marketplace entry and isn't set up (yet) — the manifest added in 1.0.0 is
+what makes either of those viable later without a further restructuring.
 
 ## Code vs. state
 
-This repository is the **source of truth for the skill's code** — `SKILL.md` and `scripts/`.
-Everything an update touches lives here and only here.
+This repository is the **source of truth for the plugin's code** — `.claude-plugin/plugin.json`,
+`skills/`, `reference/`, and `scripts/`. Everything an update touches lives here and only here.
 
-It intentionally contains none of the skill's generated output. Ten files/paths are read and
+It intentionally contains none of the plugin's generated output. Ten files/paths are read and
 written by various commands, are `.gitignore`d in this repo, and live **only** inside each
 installed copy — one accumulated history per project, never synced anywhere, never part of this
 repository's history:
@@ -112,10 +140,27 @@ project's own history like any other doc — the same category `docs/README.md` 
 
 ## Adapting to a new project
 
-`SKILL.md` names one concrete example roster (`dev-linear`, `dev-rnd`, `ux-designer`,
-`project-researcher`, `product-manager`) throughout — that's deliberate; a skill file full of
-placeholders routes worse than one with a real, working example. Adapting it to a new project
-means swapping those names and roles for the new project's own, not stripping them out. `spawn`
-is the intended way to grow the roster from there without hand-editing `SKILL.md`'s prose each
-time a new role is needed; `init` is the intended way to orient the skill to a project it has
-never seen before.
+Every `skills/<name>/SKILL.md` names one concrete example roster (`dev-linear`, `dev-rnd`,
+`ux-designer`, `project-researcher`, `product-manager`) throughout — that's deliberate; skill files
+full of placeholders route worse than ones with a real, working example. Adapting the plugin to a
+new project means swapping those names and roles for the new project's own, not stripping them out.
+`/kerrigan:spawn` is the intended way to grow the roster from there without hand-editing skill
+files each time a new role is needed; `/kerrigan:init` is the intended way to orient the plugin to
+a project it has never seen before.
+
+## Validating and testing changes
+
+From this repository:
+
+```bash
+claude plugin validate .
+```
+
+To try changes locally before pushing, from inside a project that has this plugin installed:
+
+```bash
+claude --plugin-dir /path/to/this/kerrigan/checkout
+```
+
+This loads the local checkout for that session only, taking precedence over the installed copy —
+useful for testing an in-progress change to a skill or script without pushing first.

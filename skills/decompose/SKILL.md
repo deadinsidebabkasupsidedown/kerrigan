@@ -1,0 +1,46 @@
+---
+description: Breaks one large/ambiguous task into a strict JSON pool of atomic agent-ready steps, or — if it's a business decision — a questionnaire for the user. Use when the user wants a big task broken down, or a single backlog line clarified into concrete steps.
+user-invocable: true
+argument-hint: "<item or free-text task>"
+---
+
+Turns one large/ambiguous task into either a set of short atomic agent-ready steps, or — if it's
+actually a business decision rather than an engineering one — a questionnaire for the user.
+`/kerrigan:orchestrate` calls this internally for free-text descriptions (its step 2); it's also
+usable standalone against any single backlog line or ad-hoc idea.
+
+1. Dispatch `product-manager` (foreground) with the task text plus the same doc set `/kerrigan:audit`
+   step 1 uses (`ROADMAP.md`, `PROJECT_PLAN.md`, `docs/vision/`, relevant ADRs). Ask it to decide: is
+   there enough grounding (product vision + prior decisions already on record) to break this into
+   concrete engineering steps, or does it hinge on a call only the user can make?
+
+2. **If decomposable** → produce a strict JSON array of atomic subtasks, not free prose — this is
+   exactly what feeds `orchestrate`'s task pool (its step 2), so a fixed machine-parseable shape
+   means `orchestrate` never has to re-parse loose numbered-list prose to find the fields it needs:
+   ```json
+   [
+     {"id": "T1", "title": "short imperative title", "role": "dev-linear",
+      "description": "what X actually is, self-contained, no 'per the backlog'",
+      "files_hint": ["apps/web/src/pages/messenger/thread.rs"]}
+   ]
+   ```
+   Each entry should be completable by a single agent in one pass — roughly one file/module, one
+   clear behavior, independently verifiable. `role` is tagged from the current roster: it starts
+   with `dev-linear` / `dev-rnd` / `ux-designer` / `project-researcher` / `product-manager` (see
+   `orchestrate` step 4 for the selection heuristic) but is not capped at these five — check
+   `.claude/agents/*.md` for what `spawn` has added since. If nothing in the current roster fits, or
+   the task is narrow/high-volume enough that economizing is worth it, consult
+   `COMPETENCY_GRAPH.yaml` (see `${CLAUDE_PLUGIN_ROOT}/reference/roster-management.md`) before
+   defaulting to the closest broad role. This shape is fixed regardless of caller — standalone or
+   via `orchestrate`.
+
+3. **If business-blocked** → do not invent an engineering plan for a decision that hasn't been
+   made. Produce a short questionnaire: the specific open questions, framed so the user can answer
+   them (concrete options where they exist, not "what should we do about X" in the abstract). Ask
+   via `AskUserQuestion` when it's ≤4 clear options across ≤4 questions; otherwise ask
+   conversationally. If the task traces back to a `BACKLOG.md` line that isn't already tagged
+   `[OPERATOR]`, tag it now (see `/kerrigan:audit`).
+
+4. If the user answers the questionnaire with an actual decision, that's new grounding — offer to
+   re-run step 1 immediately so the task can move from questionnaire to atomic steps in the same
+   turn, rather than leaving it stuck.

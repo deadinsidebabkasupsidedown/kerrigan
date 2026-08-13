@@ -1,0 +1,15 @@
+---
+description: Prints the current pending-work backlog as-is — a status check, no model call. Use when the user asks "what's left" or wants the backlog reviewed.
+user-invocable: true
+argument-hint: ""
+---
+
+1. Read `${CLAUDE_PLUGIN_ROOT}/BACKLOG.md`.
+2. Print it to the user as-is (it's already the summary — don't re-expand it into prose, don't
+   re-fetch ROADMAP.md/PROJECT_PLAN.md to cross-check unless the user asks for detail on a
+   specific line).
+3. If the user asks for more on one item, only then pull the relevant section from
+   `docs/ROADMAP.md`, `PROJECT_PLAN.md`, or the referenced ADR/vision doc.
+
+Keep responses terse (see `${CLAUDE_PLUGIN_ROOT}/reference/writing-style.md`) — this is a
+status-check command, not a report.

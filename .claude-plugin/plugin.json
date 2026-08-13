@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "kerrigan",
+  "displayName": "Kerrigan",
+  "version": "1.0.0",
+  "description": "Kanban-style backlog management, swarm orchestration across specialized subagents, agent-roster management, documentation research, and light automation for a single project.",
+  "author": {
+    "name": "alexlolen",
+    "email": "alexlolen@gmail.com"
+  },
+  "homepage": "https://github.com/deadinsidebabkasupsidedown/kerrigan",
+  "repository": "https://github.com/deadinsidebabkasupsidedown/kerrigan",
+  "keywords": [
+    "backlog",
+    "orchestration",
+    "agent-roster",
+    "swarm",
+    "documentation",
+    "automation"
+  ]
+}

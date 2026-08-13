@@ -1,0 +1,62 @@
+---
+description: Birds-eye snapshot of what's actually happening on the project right now — role-workload matrix + task-relationship model, written as YAML. Use before a big planning conversation, or when the user wants a birds-eye snapshot.
+user-invocable: true
+argument-hint: ""
+---
+
+A birds-eye snapshot: what's actually happening on the project right now, not what the docs
+claim. Feeds `/kerrigan:regroup`; also the thing to run before a big planning conversation when
+nobody's sure what state things are actually in.
+
+1. Dispatch `product-manager` (foreground) with: `BACKLOG.md`, `docs/ROADMAP.md`,
+   `PROJECT_PLAN.md`, pointers to `docs/vision/` and `docs/adr/`, the current agent roster
+   (`.claude/agents/*.md` — name + description of each), `ROLE_MATRIX.yaml` if it already exists
+   (for continuity — what did the last snapshot say), and the last ~20 entries of `git log
+   --oneline` (real current state, not just what the docs say the state is). Ask it to produce
+   three things:
+   - **State summary**: 3-5 sentences, genuinely synthesized — what's actually moving, what's
+     stalled, what phase the project is really in. Not a re-dump of `BACKLOG.md`.
+   - **Role matrix**: for each current roster role (base five + anything `spawn` added), what
+     share/category of the *actual current* `BACKLOG.md` contents falls to it — grounded in what
+     the backlog says today, not aspirational. Flag any role with nothing currently assigned to
+     it, and any backlog item that doesn't clearly belong to any current role.
+   - **Task relationship model**: which `NOW`/`BLOCKED`/`SPEC` items actually depend on or relate
+     to each other — a plain adjacency list is enough, this doesn't need a diagram. For each
+     cluster of related items, name the minimal set of docs actually needed to execute them
+     (pointers, not copies — e.g. "artel-conversion cluster: `organizations.md`,
+     `reputation-and-consensus.md`, ADR 0003" — nothing more).
+
+2. **Write the result as YAML, not prose Markdown** — this is a machine-oriented snapshot that
+   `regroup`/`spawn`/`decompose`/`orchestrate` re-read on every run; a heavy Markdown document with
+   tables and sectioned prose costs far more to re-parse on each of those reads than a flat
+   structure does. Two files in `${CLAUDE_PLUGIN_ROOT}`, both fully overwritten each run (snapshots,
+   not logs):
+   - `ROLE_MATRIX.yaml`:
+     ```yaml
+     snapshot_date: 2026-08-07
+     state_summary: >
+       2-5 sentences, genuinely synthesized — what's moving, what's stalled, what phase
+       the project is really in.
+     roles:
+       - name: dev-linear
+         workload_share: "primary: NOW items N3, N7; secondary: N9"
+         flagged: false
+       - name: ux-designer
+         workload_share: "none currently assigned"
+         flagged: true   # true whenever a role has nothing assigned, or a backlog item
+                          # doesn't clearly belong to any current role
+     unassigned_items: ["N12"]   # backlog items with no clear owning role
+     ```
+   - `TASK_MAP.yaml`:
+     ```yaml
+     snapshot_date: 2026-08-07
+     clusters:
+       - id: artel-conversion
+         items: ["N3", "N7", "N9"]
+         docs: ["organizations.md", "reputation-and-consensus.md", "ADR 0003"]
+     ```
+   Keep values short and factual — this file is read by the next command, not by a human skimming
+   prose, so terseness here is the whole point.
+
+3. Report tersely: snapshot date, the state summary (1-2 sentences), how many roles got an entry,
+   how many task clusters. Point at the two files rather than reprinting them.
