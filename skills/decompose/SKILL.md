@@ -9,6 +9,12 @@ actually a business decision rather than an engineering one — a questionnaire 
 `/kerrigan:orchestrate` calls this internally for free-text descriptions (its step 2); it's also
 usable standalone against any single backlog line or ad-hoc idea.
 
+This is not `/kerrigan:clarify`. That skill is for a request whose *specifics* are unstated
+("paint the button" — which button, what color); this step's questionnaire is for a task whose
+specifics are clear but whose *direction* hinges on a decision only the user can make (a
+product/priority/scope call). A vague ad-hoc task should usually pass through `clarify` before it
+ever reaches `decompose`.
+
 1. Dispatch `product-manager` (foreground) with the task text plus the same doc set `/kerrigan:audit`
    step 1 uses (`ROADMAP.md`, `PROJECT_PLAN.md`, `docs/vision/`, relevant ADRs). Ask it to decide: is
    there enough grounding (product vision + prior decisions already on record) to break this into

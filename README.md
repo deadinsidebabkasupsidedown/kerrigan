@@ -28,12 +28,13 @@ this is a real multi-skill plugin — invoking one command only ever loads that 
 `SKILL.md`, not the other seventeen. `reference/context-economy.md` and `reference/writing-style.md`
 state these as standing rules, not habits repeated per command.
 
-Eighteen commands, in eight groups. Every command is a separate skill, invoked as
+Nineteen commands, in nine groups. Every command is a separate skill, invoked as
 `/kerrigan:<name>` (see [Command namespacing](#command-namespacing) below for why):
 
 | Group | Command | What it does |
 |---|---|---|
 | Setup | `init` | First-run bootstrap — maps the project's docs/roster/history without overwriting any of it. Scanning runs via `kerrigan-init.sh`; synthesis runs on `haiku`. |
+| Request quality | `clarify` | Turns a vague change/build request ("paint the button") into a concrete, checkable acceptance criterion before any action, per Claude Code's own best-practices guidance. Caches question templates per task shape (`kerrigan-ac-lookup.sh`/`kerrigan-ac-save.sh`, no model call for the cache check) so a recurring task type doesn't re-derive its question set from scratch. Skips entirely for requests that are already concrete, or exploratory. |
 | Status / analysis | `backlog` | Prints the current backlog as-is — a status check, not a report, no model call. |
 | | `audit` | Re-sorts and re-tags `BACKLOG.md`: flags weak/stale/underspecified items, splits every line into agent-doable vs. operator-only. Dispatches ADR/vision doc headers and a `git diff` since the last audit, not full files. |
 | | `helicopter` | Birds-eye snapshot — synthesizes the backlog and recent project activity into a role-workload matrix and a task-relationship model, written as YAML. |
@@ -115,7 +116,7 @@ what makes either of those viable later without a further restructuring.
 This repository is the **source of truth for the plugin's code** — `.claude-plugin/plugin.json`,
 `skills/`, `reference/`, and `scripts/`. Everything an update touches lives here and only here.
 
-It intentionally contains none of the plugin's generated output. Ten files/paths are read and
+It intentionally contains none of the plugin's generated output. These files/paths are read and
 written by various commands, are `.gitignore`d in this repo, and live **only** inside each
 installed copy — one accumulated history per project, never synced anywhere, never part of this
 repository's history:
@@ -128,6 +129,8 @@ repository's history:
 - `.last_audit_sha` — written by `audit`, so the next run can diff instead of re-reading whole.
 - `ROUTINES.md` — an index of scripts written by `routinize`.
 - `scripts/local/` — the actual scripts `routinize` generates, per project.
+- `AC_INDEX.md`, `ac/` — the acceptance-criteria cache written by `clarify`: one routing line per
+  recognized task shape plus its question-template file.
 
 An `update` is a `git pull` against tracked files only, so none of the above are ever at risk of
 being overwritten, reset, or leaked into this repository's history.
