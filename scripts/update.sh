@@ -39,3 +39,13 @@ else
   echo "Updated $before -> $after."
   git log --oneline "$before..$after"
 fi
+
+# If this project has already opted into jcode support (../../../.jcode/skills
+# has at least one kerrigan-* mirror from a prior scripts/kerrigan-jcode-sync.sh
+# run), keep those flat mirrors in sync on every update — they're generated,
+# not hand-maintained, so silently going stale after a pull would be a bug.
+jcode_skills_dir="../../../.jcode/skills"
+if compgen -G "$jcode_skills_dir/kerrigan-*" > /dev/null 2>&1; then
+  echo "jcode skill mirrors detected — re-syncing..."
+  ./scripts/kerrigan-jcode-sync.sh
+fi

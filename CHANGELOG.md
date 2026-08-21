@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.2.0 — 2026-08-21
+
+- Added `scripts/kerrigan-jcode-sync.sh` and a "jcode support" README section: jcode's Claude Code
+  compatibility shim only discovers flat `.claude/skills/<name>/SKILL.md`, one level deep, so none
+  of this plugin's subcommands (nested at `skills/<name>/SKILL.md` under a plugin manifest) were
+  ever visible to it. The sync script mirrors each subcommand to jcode's first-class project-local
+  path (`.jcode/skills/kerrigan-<name>/SKILL.md`), rewriting `${CLAUDE_PLUGIN_ROOT}` to a literal
+  path and `/kerrigan:<name>` to `/kerrigan-<name>` (jcode has no plugin-namespaced slash syntax).
+  `scripts/update.sh` now re-runs the sync automatically after every pull, for any project that has
+  already opted in. Native swarm dispatch under jcode's own multi-agent tool is not part of this —
+  `orchestrate`/`spawn` still target Claude Code's `Agent`/Task tool.
+
 ## 1.1.0 — 2026-08-13
 
 - Added `/kerrigan:clarify`: gates vague change/build requests behind a small, cached

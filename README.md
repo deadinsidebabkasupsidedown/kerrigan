@@ -112,6 +112,34 @@ update`, or distribution through a proper `/plugin marketplace add` + `/plugin u
 need a published package/marketplace entry and isn't set up (yet) — the manifest added in 1.0.0 is
 what makes either of those viable later without a further restructuring.
 
+## jcode support
+
+[jcode](https://github.com/1jehuang/jcode) is a separate harness with its own Claude Code
+compatibility shim, but that shim only walks `.claude/skills/<skill-name>/SKILL.md` one directory
+deep — it has no concept of a plugin manifest, so none of kerrigan's 21 subcommands (which live two
+levels down, at `.claude/skills/kerrigan/skills/<name>/SKILL.md`) are ever discovered. jcode does
+have a first-class project-local skill path though: `.jcode/skills/<name>/SKILL.md`.
+
+```bash
+.claude/skills/kerrigan/scripts/kerrigan-jcode-sync.sh
+```
+
+generates one flat wrapper per subcommand at `.jcode/skills/kerrigan-<name>/SKILL.md` — the same
+`SKILL.md` content with `${CLAUDE_PLUGIN_ROOT}` rewritten to the literal path
+`.claude/skills/kerrigan` (jcode never sets that env var) and `/kerrigan:<name>` rewritten to
+`/kerrigan-<name>` (jcode has no plugin-namespaced `:` slash syntax, only flat skill names).
+Reference docs, scripts, and state files stay canonical under `.claude/skills/kerrigan/` — only the
+thin per-command dispatcher is mirrored, so there's one source of truth. In jcode, activate a
+mirrored skill with `/kerrigan-vibe`, `/kerrigan-audit`, etc.
+
+Run the sync script once to opt a project in. After that, `scripts/update.sh` detects the mirrors
+and re-syncs them automatically on every future pull, so they don't go stale.
+
+Native multi-agent dispatch (`/kerrigan:orchestrate`, `/kerrigan:spawn`) still assumes Claude Code's
+`Agent`/Task tool and `.claude/agents/*.md` roster — jcode's own swarm tool is a different API and
+isn't wired up by this sync; those commands work under jcode for single-agent work but won't spawn
+jcode's native swarm yet.
+
 ## Code vs. state
 
 This repository is the **source of truth for the plugin's code** — `.claude-plugin/plugin.json`,
