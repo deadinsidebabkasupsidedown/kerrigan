@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.2.1 — 2026-08-22
+
+- Fixed `kerrigan-jcode-sync.sh`: jcode's skill loader silently drops any `SKILL.md` whose
+  frontmatter has no `name:` field (it doesn't fall back to the directory name the way Claude
+  Code does) — the plugin-format sources never set `name:` for exactly that reason, so every
+  generated `.jcode/skills/kerrigan-<name>/SKILL.md` was invisible to jcode despite matching its
+  path convention. The script now injects `name: kerrigan-<name>` into each generated file's
+  frontmatter. Verified against a running jcode instance: all 21 subcommands now list under `/`.
+
 ## 1.2.0 — 2026-08-21
 
 - Added `scripts/kerrigan-jcode-sync.sh` and a "jcode support" README section: jcode's Claude Code
