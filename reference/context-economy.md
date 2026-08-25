@@ -31,3 +31,30 @@ plugin is installed in, follows these:
   reconcile-then-dispatch split and `/kerrigan:vibe`'s staged chain are this same rule already
   applied at the command level — it holds for a single large coding task too, not only for this
   plugin's own multi-step commands.
+- **Locate before you read.** Before `Read`-ing a whole file to find one symbol, run
+  `${CLAUDE_PLUGIN_ROOT}/scripts/kerrigan-skeleton.sh <file-or-dir> [symbol]` — a mechanical,
+  no-model-call structural extraction (real parsing via `ctags` when installed, regex fallback
+  otherwise) that prints line numbers for declarations. Then `Read` with `offset`/`limit` around
+  just that line, not the file end to end. This is this plugin's substitute for an AST/vector code
+  index — see `reference/token-economy-prior-art.md` for why no such index is kept as persisted
+  state.
+- **Diff before you re-read.** If a file was already read earlier in the same task and the only
+  question is "did it change since," run `git diff -- <path>` or `git status --porcelain -- <path>`
+  instead of a full re-`Read` — the diff (or "no output" for unchanged) answers it directly.
+- **Compress search and command output before it lands in context.** Prefer `grep -c`/`rg -l`/`wc
+  -l` to get a count or file list before dumping every match; pipe verbose command output through
+  `head`/`tail`/`grep` when only the top rows or a specific line matter. A tool call that returns
+  200 lines to answer a yes/no question is a sign the invocation should have been narrower, not
+  that the result needs summarizing after the fact.
+- **Pre-resolve context for dispatched agents; don't make each one re-derive it.** When a step is
+  about to hand work to one or more agents that already-known context would answer (a slice, a
+  skeleton, a specific diff), fetch it once in the dispatching turn and paste it into the prompt(s)
+  directly. Each spawned agent starts with no memory of this conversation, so if it's left to
+  re-run `slice`/`skeleton`/`Explore` itself, an *n*-agent swarm re-derives the same shared context
+  *n* times over. `/kerrigan:orchestrate` step 5 applies this explicitly; it holds for any
+  multi-agent dispatch, not just that command.
+- **Batch small, related tasks into one agent, not one agent per task.** If several pool items
+  share a directory and a role and are individually small, dispatching one agent to do all of them
+  costs one agent's context-priming overhead instead of *n*. Split into separate agents when tasks
+  touch unrelated areas, need different roles, or are large enough that one agent doing all of them
+  would itself blow past a reasonable context budget.

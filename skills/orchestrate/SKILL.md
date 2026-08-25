@@ -59,18 +59,34 @@ happens via delegated agents, never by editing project files directly in the mai
    `${CLAUDE_PLUGIN_ROOT}/reference/roster-management.md` for the exact trigger and format). If
    nothing fits even after checking both, say so and ask rather than guessing.
 
-5. **Launch the swarm.** One message, one `Agent` tool call per selected task, all in parallel,
-   each with `isolation: "worktree"` and `run_in_background: true` (per-agent isolation is required
-   — multiple agents editing the same working tree concurrently will corrupt each other's edits).
-   Each prompt must be fully self-contained (the agent has no memory of this conversation): state
-   the goal, the specific files/context already known, and why the task matters. Do not write
-   "based on the backlog, fix X" — write what X actually is.
+5. **Batch before you launch.** Group selected tasks that share both a directory and a role and
+   are each individually small into one agent dispatch instead of one agent per task — an
+   *n*-task, one-agent-per-task swarm pays *n* context-priming overheads for work one agent could
+   do in sequence within its own worktree. Keep tasks separate when they touch unrelated
+   directories, need different roles, or are large enough that bundling them would itself blow
+   past a reasonable context budget for one agent.
 
-6. **Report and don't fabricate.** Tell the user the swarm is running and roughly what each agent
+6. **Pre-resolve shared context — don't leave each agent to re-derive it.** For every directory a
+   batch touches, run `${CLAUDE_PLUGIN_ROOT}/scripts/kerrigan-slice-get.sh <dir>` (and
+   `kerrigan-skeleton.sh <dir>` when a specific symbol is already known to matter) once in this
+   turn, and paste the result directly into that batch's prompt. An agent with no memory of this
+   conversation that's left to look this up itself means every agent in the swarm re-runs the same
+   `Explore`/`Grep`/slice lookups on the same shared code — the dominant, avoidable token cost of
+   running agents concurrently rather than one at a time. See
+   `${CLAUDE_PLUGIN_ROOT}/reference/context-economy.md`.
+
+7. **Launch the swarm.** One message, one `Agent` tool call per batch, all in parallel, each with
+   `isolation: "worktree"` and `run_in_background: true` (per-agent isolation is required —
+   multiple agents editing the same working tree concurrently will corrupt each other's edits).
+   Each prompt must be fully self-contained: state the goal(s), the pre-resolved context from step
+   6, and why the task matters. Do not write "based on the backlog, fix X" — write what X actually
+   is.
+
+8. **Report and don't fabricate.** Tell the user the swarm is running and roughly what each agent
    is doing. Do not predict or invent results — each agent's completion notification arrives later,
    in its own turn. When an agent isolated to a worktree finishes with changes, it reports back a
    branch/path; surface those to the user for review/merge, don't merge unilaterally.
 
-7. **Close the loop.** Once the user has merged (or explicitly abandoned) a swarm member's branch,
+9. **Close the loop.** Once the user has merged (or explicitly abandoned) a swarm member's branch,
    dispatch `product-manager` once more to update `BACKLOG.md`/`PROJECT_PLAN.md` for what shipped
    — same reasoning as step 1, applied to the outcome instead of the input.

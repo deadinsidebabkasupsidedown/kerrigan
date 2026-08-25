@@ -23,10 +23,14 @@ Every command is built to spend as little model reasoning as it can get away wit
 scanning/extraction/logging is pushed into small local scripts under `scripts/`, machine-consulted
 snapshots are written as flat YAML instead of prose Markdown, subagent dispatches carry only the
 slice of a doc that's actually needed (headers, diffs, a single section) instead of full files,
-cheap routing/synthesis steps run on the `haiku` model tier rather than the default, and — because
-this is a real multi-skill plugin — invoking one command only ever loads that command's own
-`SKILL.md`, not the other seventeen. `reference/context-economy.md` and `reference/writing-style.md`
-state these as standing rules, not habits repeated per command.
+cheap routing/synthesis steps run on the `haiku` model tier rather than the default, symbol lookups
+go through a mechanical skeleton extraction (`kerrigan-skeleton.sh`) before ever reading a whole
+file, swarm dispatches pre-resolve shared context once instead of letting every agent re-derive it,
+and — because this is a real multi-skill plugin — invoking one command only ever loads that
+command's own `SKILL.md`, not the other seventeen. `reference/context-economy.md` and
+`reference/writing-style.md` state these as standing rules, not habits repeated per command;
+`reference/token-economy-prior-art.md` records what was surveyed from comparable tools and why a
+DB/vector-index approach was deliberately not adopted.
 
 Twenty commands, in ten groups. Every command is a separate skill, invoked as
 `/kerrigan:<name>` (see [Command namespacing](#command-namespacing) below for why):
@@ -50,7 +54,7 @@ Twenty commands, in ten groups. Every command is a separate skill, invoked as
 | | `delegate <task>` | Routes, files, and executes one task end to end via the cheapest good route. Routing runs on `haiku`; the log line is appended via `kerrigan-log.sh`. |
 | | `research <topic>` | Spawns a small swarm of research angles and synthesizes a vision/concept/research doc. Subagents are forbidden from writing files; one synthesis pass. |
 | | `summarize` | Rebuilds the project's documentation navigation index from what's actually on disk, by grepping titles/status lines rather than reading full files. |
-| Context & architecture | `slice` | Refreshes `SUMMARY.md` (project root) and a `*.slice.md` per key code directory — the standing architecture map any coding task orients from before exploring cold. Scanning and retrieval are plain scripts (`kerrigan-slice-scan.sh`, `kerrigan-slice-get.sh`), callable directly without invoking this skill at all. |
+| Context & architecture | `slice` | Refreshes `SUMMARY.md` (project root) and a `*.slice.md` per key code directory — the standing architecture map any coding task orients from before exploring cold. Scanning and retrieval are plain scripts (`kerrigan-slice-scan.sh`, `kerrigan-slice-get.sh`), callable directly without invoking this skill at all. A third standalone script, `kerrigan-skeleton.sh <file-or-dir> [symbol]`, extracts declaration-level signatures and line numbers (real parsing via `ctags` when installed, regex fallback otherwise) so a task can find and `Read` just the relevant lines instead of a whole file — this plugin's no-DB substitute for AST/vector code search, see `reference/token-economy-prior-art.md`. |
 | Automation | `routinize <description>` | Auto-generates a local script for a repeated mechanical operation — takes the model fully out of the loop for it going forward. |
 | Meta-orchestration | `vibe <idea>` | Autonomous chain — `research → mvp → decompose → spawn → audit` — taking an abstract idea to 100% build-ready without spawning the execution swarm itself. |
 

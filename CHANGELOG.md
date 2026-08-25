@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.3.0 — 2026-08-25
+
+- Added `scripts/kerrigan-skeleton.sh <file-or-dir> [symbol]`: mechanical, no-model-call
+  declaration-level extraction (real parsing via `ctags` when installed, regex fallback otherwise)
+  so a task can find a symbol's line number and jump straight to a `Read` with `offset`/`limit`
+  instead of reading a whole file. This plugin's substitute for AST/vector-backed code search,
+  surveyed against `ruvnet/ruflo`, `elara-labs/code-context-engine`, and
+  `alexgreensh/token-optimizer` — see the new `reference/token-economy-prior-art.md` for what was
+  adopted from each and why a persisted DB/vector index was deliberately not.
+- `reference/context-economy.md` gained four standing rules distilled from that survey:
+  locate-before-you-read (the skeleton script), diff-before-you-re-read (`git diff`/`git status`
+  in place of a full re-`Read`), search/command output compression at the call site, and — the
+  biggest lever for multi-agent token cost — pre-resolving shared context once per swarm dispatch
+  instead of letting every agent re-derive it independently.
+- `/kerrigan:orchestrate` now has explicit batch-before-you-launch (small same-directory,
+  same-role tasks share one agent) and pre-resolve-context (slice/skeleton output pasted directly
+  into each batch's prompt) steps, ahead of the actual swarm launch.
+
 ## 1.2.1 — 2026-08-22
 
 - Fixed `kerrigan-jcode-sync.sh`: jcode's skill loader silently drops any `SKILL.md` whose
