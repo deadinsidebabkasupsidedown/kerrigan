@@ -8,6 +8,11 @@ Spawns a swarm of specialized agents that work multiple tasks **concurrently**, 
 isolated git worktree. This is the only skill in this plugin that executes work — everything below
 happens via delegated agents, never by editing project files directly in the main thread.
 
+**Init gate.** Run `${CLAUDE_PLUGIN_ROOT}/scripts/kerrigan-init-check.sh` first — no model call. If
+it reports `NOT_INITIALIZED`, stop here and ask the user whether to run `/kerrigan:init` now
+(recommended) or proceed without it just this once; only continue once they've answered. See
+`${CLAUDE_PLUGIN_ROOT}/reference/init-gate.md`.
+
 1. **Refresh the pool first — mechanically before ever reaching for a model.** Task execution is
    the trigger point for keeping `BACKLOG.md` honest (there is no cron for this — see
    `${CLAUDE_PLUGIN_ROOT}/reference/backlog-format.md`). Run
@@ -73,19 +78,27 @@ happens via delegated agents, never by editing project files directly in the mai
    conversation that's left to look this up itself means every agent in the swarm re-runs the same
    `Explore`/`Grep`/slice lookups on the same shared code — the dominant, avoidable token cost of
    running agents concurrently rather than one at a time. See
-   `${CLAUDE_PLUGIN_ROOT}/reference/context-economy.md`.
+   `${CLAUDE_PLUGIN_ROOT}/reference/context-economy.md`. Run
+   `${CLAUDE_PLUGIN_ROOT}/scripts/kerrigan-config-check.sh commits_allowed` in this same turn too —
+   the result feeds step 7's commit-permission line, resolved once for the whole swarm rather than
+   per agent.
 
 7. **Launch the swarm.** One message, one `Agent` tool call per batch, all in parallel, each with
    `isolation: "worktree"` and `run_in_background: true` (per-agent isolation is required —
    multiple agents editing the same working tree concurrently will corrupt each other's edits).
    Each prompt must be fully self-contained: state the goal(s), the pre-resolved context from step
    6, and why the task matters. Do not write "based on the backlog, fix X" — write what X actually
-   is.
+   is. **Every prompt must also carry step 6's commit-permission result verbatim** — per
+   `${CLAUDE_PLUGIN_ROOT}/reference/commit-policy.md`, a fresh agent has no other way to know
+   whether it may commit, and the default (no config, or `commits_allowed: false`) is always "leave
+   your changes uncommitted and describe what you changed," never silence for the agent to fill
+   with its own judgment.
 
 8. **Report and don't fabricate.** Tell the user the swarm is running and roughly what each agent
    is doing. Do not predict or invent results — each agent's completion notification arrives later,
-   in its own turn. When an agent isolated to a worktree finishes with changes, it reports back a
-   branch/path; surface those to the user for review/merge, don't merge unilaterally.
+   in its own turn. When an agent isolated to a worktree finishes, it reports back a branch/path and
+   whether it committed (per step 7's instruction) or left changes uncommitted; surface those to the
+   user for review/merge, don't merge unilaterally.
 
 9. **Close the loop.** Once the user has merged (or explicitly abandoned) a swarm member's branch,
    dispatch `product-manager` once more to update `BACKLOG.md`/`PROJECT_PLAN.md` for what shipped

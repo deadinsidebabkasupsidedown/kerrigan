@@ -14,6 +14,11 @@ other file this plugin writes, `SUMMARY.md` and `*.slice.md` live in the *projec
 plugin generates). See `${CLAUDE_PLUGIN_ROOT}/reference/context-economy.md` for how these are
 meant to be consumed day to day, not just produced here.
 
+**Init gate.** Run `${CLAUDE_PLUGIN_ROOT}/scripts/kerrigan-init-check.sh` first — no model call. If
+it reports `NOT_INITIALIZED`, stop here and ask the user whether to run `/kerrigan:init` now
+(recommended) or proceed without it just this once; only continue once they've answered. See
+`${CLAUDE_PLUGIN_ROOT}/reference/init-gate.md`.
+
 1. **Scan mechanically, no model call.** Run
    `${CLAUDE_PLUGIN_ROOT}/scripts/kerrigan-slice-scan.sh` — it finds every "key" directory
    (three or more recognized source files directly inside, or a crate/package manifest), and for

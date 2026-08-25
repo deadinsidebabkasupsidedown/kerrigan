@@ -8,6 +8,11 @@ Spawns a small swarm of research angles on one topic and writes the result up as
 concept, or research doc — matching the conventions already used in `docs/vision/`, `docs/design/`,
 and `docs/research/`.
 
+**Init gate.** Run `${CLAUDE_PLUGIN_ROOT}/scripts/kerrigan-init-check.sh` first — no model call. If
+it reports `NOT_INITIALIZED`, stop here and ask the user whether to run `/kerrigan:init` now
+(recommended) or proceed without it just this once; only continue once they've answered. See
+`${CLAUDE_PLUGIN_ROOT}/reference/init-gate.md`.
+
 1. **Clarify if the topic is unclear.** If it's too broad, multi-directional, or it's ambiguous
    what decision the research is meant to inform, ask leading questions before spawning anything
    — `AskUserQuestion` if it boils down to ≤4 questions with ≤4 options each, conversationally

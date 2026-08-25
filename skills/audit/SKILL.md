@@ -8,6 +8,11 @@ A general audit of `BACKLOG.md`: finds weak/strong points, fixes ordering, flags
 and splits every item into agent-doable vs operator-only. Rewrites the file in place; the chat
 reply is a terse summary, not the full analysis.
 
+**Init gate.** Run `${CLAUDE_PLUGIN_ROOT}/scripts/kerrigan-init-check.sh` first — no model call. If
+it reports `NOT_INITIALIZED`, stop here and ask the user whether to run `/kerrigan:init` now
+(recommended) or proceed without it just this once; only continue once they've answered. See
+`${CLAUDE_PLUGIN_ROOT}/reference/init-gate.md`.
+
 1. **Assemble the payload cheaply before dispatching anything.** Full re-reads on every audit are
    the expensive default — most of what changed since the *last* audit is nothing, so send only
    what could plausibly have changed:

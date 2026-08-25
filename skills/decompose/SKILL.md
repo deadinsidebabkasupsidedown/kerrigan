@@ -15,6 +15,11 @@ specifics are clear but whose *direction* hinges on a decision only the user can
 product/priority/scope call). A vague ad-hoc task should usually pass through `clarify` before it
 ever reaches `decompose`.
 
+**Init gate.** Run `${CLAUDE_PLUGIN_ROOT}/scripts/kerrigan-init-check.sh` first — no model call. If
+it reports `NOT_INITIALIZED`, stop here and ask the user whether to run `/kerrigan:init` now
+(recommended) or proceed without it just this once; only continue once they've answered. See
+`${CLAUDE_PLUGIN_ROOT}/reference/init-gate.md`.
+
 1. Dispatch `product-manager` (foreground) with the task text plus the same doc set `/kerrigan:audit`
    step 1 uses (`ROADMAP.md`, `PROJECT_PLAN.md`, `docs/vision/`, relevant ADRs). Ask it to decide: is
    there enough grounding (product vision + prior decisions already on record) to break this into

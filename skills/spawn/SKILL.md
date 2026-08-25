@@ -7,6 +7,11 @@ argument-hint: "<description>"
 Adds a new, clearly-scoped agent to the roster from a free-text description — the standing way to
 grow the team without hand-editing agent files from scratch each time.
 
+**Init gate.** Run `${CLAUDE_PLUGIN_ROOT}/scripts/kerrigan-init-check.sh` first — no model call. If
+it reports `NOT_INITIALIZED`, stop here and ask the user whether to run `/kerrigan:init` now
+(recommended) or proceed without it just this once; only continue once they've answered. See
+`${CLAUDE_PLUGIN_ROOT}/reference/init-gate.md`.
+
 1. **Parse the description** into the same shape every existing `.claude/agents/*.md` file uses:
    a kebab-case `name`, a one-paragraph `description` that states what the role is *for*, what it
    explicitly does **not** do, and how it relates to the existing roster (mirror the voice of

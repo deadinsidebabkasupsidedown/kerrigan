@@ -8,6 +8,11 @@ Rebuilds the agent roster from its actual competencies rather than its current n
 aggressive sibling of `/kerrigan:regroup` (which only nudges descriptions; this can restructure
 the roster itself).
 
+**Init gate.** Run `${CLAUDE_PLUGIN_ROOT}/scripts/kerrigan-init-check.sh` first — no model call. If
+it reports `NOT_INITIALIZED`, stop here and ask the user whether to run `/kerrigan:init` now
+(recommended) or proceed without it just this once; only continue once they've answered. See
+`${CLAUDE_PLUGIN_ROOT}/reference/init-gate.md`.
+
 1. **Extract tags mechanically first, no model call.** Run `Grep`/`Bash` (e.g. `grep -A2
    '^description:' .claude/agents/*.md`) over the roster to pull each file's `name` and
    `description` frontmatter line — that's the only part with real tag content, and it's a

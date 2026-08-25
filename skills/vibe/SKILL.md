@@ -10,6 +10,11 @@ stage by hand. Stops at build-ready — it does not spawn the execution swarm it
 `/kerrigan:orchestrate`'s explicit, confirmed-before-spawning job (see its step 3), kept separate
 on purpose since swarms are expensive and touch real code.
 
+**Init gate.** Run `${CLAUDE_PLUGIN_ROOT}/scripts/kerrigan-init-check.sh` first — no model call. If
+it reports `NOT_INITIALIZED`, stop here and ask the user whether to run `/kerrigan:init` now
+(recommended) or proceed without it just this once; only continue once they've answered. See
+`${CLAUDE_PLUGIN_ROOT}/reference/init-gate.md`.
+
 1. **Clarify, then ground, if either is needed — two different problems.** First: is the idea
    itself concrete, independent of whether it's grounded in existing vision? Per
    `${CLAUDE_PLUGIN_ROOT}/reference/clarify-first.md`, an idea can be perfectly well-grounded and

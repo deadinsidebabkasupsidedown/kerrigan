@@ -30,18 +30,26 @@ file, oversized search/command output is condensed by `kerrigan-search-compress.
 skeleton-before-read rule automatically instead of relying on a model remembering it, swarm
 dispatches pre-resolve shared context once instead of letting every agent re-derive it, and —
 because this is a real multi-skill plugin — invoking one command only ever loads that command's own
-`SKILL.md`, not the other twenty. `reference/context-economy.md` and `reference/writing-style.md`
-state these as standing rules, not habits repeated per command; `reference/token-economy-prior-art.md`
-records what was surveyed from comparable tools and why a DB/vector-index approach was deliberately
-not adopted; `/kerrigan:savings` reports what this tooling has actually measured, not just what
-it's designed to do.
+`SKILL.md`, not the other twenty-two. `reference/context-economy.md` and
+`reference/writing-style.md` state these as standing rules, not habits repeated per command;
+`reference/token-economy-prior-art.md` records what was surveyed from comparable tools and why a
+DB/vector-index approach was deliberately not adopted; `/kerrigan:savings` reports what this
+tooling has actually measured, not just what it's designed to do.
 
-Twenty-one commands, in ten groups. Every command is a separate skill, invoked as
+Every command except `init`, `config`, and `compat` refuses to guess on a project it hasn't been
+told about: it checks for `init` having run first (`reference/init-gate.md`) and asks before
+proceeding on an unmapped project. And none of them — nor any agent they dispatch — ever run `git
+commit` unassisted: that requires `commits_allowed: true` in `KERRIGAN_CONFIG.yaml`, written by
+`/kerrigan:config`, which defaults to `false` until the user explicitly says otherwise
+(`reference/commit-policy.md`).
+
+Twenty-two commands, in ten groups. Every command is a separate skill, invoked as
 `/kerrigan:<name>` (see [Command namespacing](#command-namespacing) below for why):
 
 | Group | Command | What it does |
 |---|---|---|
-| Setup | `init` | First-run bootstrap — maps the project's docs/roster/history without overwriting any of it. Scanning runs via `kerrigan-init.sh`; synthesis runs on `haiku`. |
+| Setup | `init` | First-run bootstrap — maps the project's docs/roster/history without overwriting any of it. Scanning runs via `kerrigan-init.sh`; synthesis runs on `haiku`. Offers to run `config` immediately after, if it hasn't run yet. |
+| | `config` | Interviews the user once about task source (internal backlog / external tracker / none) and whether commits are ever allowed without asking — writes `KERRIGAN_CONFIG.yaml`, which every other command checks before assuming either. Exempt from the init gate; must work on a project `init` hasn't touched yet. |
 | Request quality | `clarify` | Turns a vague change/build request ("paint the button") into a concrete, checkable acceptance criterion before any action, per Claude Code's own best-practices guidance. Caches question templates per task shape (`kerrigan-ac-lookup.sh`/`kerrigan-ac-save.sh`, no model call for the cache check) so a recurring task type doesn't re-derive its question set from scratch. Skips entirely for requests that are already concrete, or exploratory. |
 | Integrations | `mcp <what you want connected>` | Interviews the user about an external tool/service to connect (reusing the same AC cache as `clarify`), verifies a real MCP server exists for it (never guesses a package/URL from memory), gets explicit commitment before configuring anything, writes it via the real `claude mcp add` CLI at the right scope, and leaves a `docs/mcp-setup.md` TODO for whatever only the human can do (a token, an OAuth sign-in). |
 | Status / analysis | `backlog` | Prints the current backlog as-is — a status check, not a report, no model call. |
@@ -202,6 +210,9 @@ repository's history:
 - `TOKEN_SAVINGS_LOG.md` — appended by `kerrigan-skeleton.sh`, `kerrigan-search-compress.sh`, and
   `kerrigan-bash-compress.sh` each time one of them actually compresses something (measured
   before/after token estimate, never a projection). `/kerrigan:savings` reads it back as a report.
+- `KERRIGAN_CONFIG.yaml` — written by `/kerrigan:config`: task source, and whether commits are
+  ever allowed without asking (default `false` until the user explicitly says otherwise). Every
+  other command checks this before assuming either — see `reference/commit-policy.md`.
 
 An `update` is a `git pull` against tracked files only, so none of the above are ever at risk of
 being overwritten, reset, or leaked into this repository's history.

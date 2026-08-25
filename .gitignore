@@ -14,6 +14,7 @@ ROUTINES.md
 AC_INDEX.md
 ac/
 TOKEN_SAVINGS_LOG.md
+KERRIGAN_CONFIG.yaml
 
 # routinize's generated per-project automation scripts — not this skill's own code.
 scripts/local/

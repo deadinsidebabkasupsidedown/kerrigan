@@ -9,6 +9,11 @@ from what's actually on disk. This is what keeps `/kerrigan:research`'s growing 
 `docs/design`, `docs/api`, `docs/architecture.md`, etc.) findable without hand-maintaining a
 second index per directory.
 
+**Init gate.** Run `${CLAUDE_PLUGIN_ROOT}/scripts/kerrigan-init-check.sh` first — no model call. If
+it reports `NOT_INITIALIZED`, stop here and ask the user whether to run `/kerrigan:init` now
+(recommended) or proceed without it just this once; only continue once they've answered. See
+`${CLAUDE_PLUGIN_ROOT}/reference/init-gate.md`.
+
 1. Enumerate the doc tree: `docs/vision/*.md`, `docs/adr/*.md`, `docs/research/*.md`,
    `docs/design/*.md`, `docs/api/*.md`, plus `docs/architecture.md`, `docs/ROADMAP.md`,
    `docs/PROJECT_ANALYSIS.md`, `docs/mcp-setup.md` (written by `/kerrigan:mcp`, if present), and

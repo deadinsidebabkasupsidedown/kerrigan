@@ -7,6 +7,11 @@ argument-hint: ""
 Rebalances the agent-roster competency matrix against the latest `/kerrigan:helicopter` snapshot —
 catches roles that drifted out of sync with what the project actually needs right now.
 
+**Init gate.** Run `${CLAUDE_PLUGIN_ROOT}/scripts/kerrigan-init-check.sh` first — no model call. If
+it reports `NOT_INITIALIZED`, stop here and ask the user whether to run `/kerrigan:init` now
+(recommended) or proceed without it just this once; only continue once they've answered. See
+`${CLAUDE_PLUGIN_ROOT}/reference/init-gate.md`.
+
 1. **Precondition.** Requires `ROLE_MATRIX.yaml` and `TASK_MAP.yaml` to exist. If either is missing
    or looks stale (check its snapshot date against recent `BACKLOG.md`/git activity — more than a
    handful of shipped/changed items since the last snapshot is stale), say so and offer to run

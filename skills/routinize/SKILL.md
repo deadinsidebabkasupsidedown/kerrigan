@@ -8,6 +8,11 @@ Auto-generates a local script for a mechanical, deterministic operation that kee
 for by hand — the point being to fully remove the model from the loop for that operation going
 forward, not just to make one invocation cheaper.
 
+**Init gate.** Run `${CLAUDE_PLUGIN_ROOT}/scripts/kerrigan-init-check.sh` first — no model call. If
+it reports `NOT_INITIALIZED`, stop here and ask the user whether to run `/kerrigan:init` now
+(recommended) or proceed without it just this once; only continue once they've answered. See
+`${CLAUDE_PLUGIN_ROOT}/reference/init-gate.md`.
+
 1. **Take the operation.** Either an explicit call (`/kerrigan:routinize <description>`) or a
    self-noticed pattern — `delegate`/`audit`/the user asking the same mechanical thing 2+ times is
    a candidate worth flagging even without an explicit invocation.

@@ -8,9 +8,9 @@ First-run bootstrap: gathers the project's existing structure and relationships 
 command has real grounding instead of guessing on its first invocation. **Never writes to, nor
 overwrites, any project documentation** — its output lives entirely inside `${CLAUDE_PLUGIN_ROOT}`.
 
-Nothing else in this plugin hard-depends on `init` having run — every command already tolerates a
-missing state file — but it's the thing to run first on a project that's never used this plugin
-before.
+Every other command in this plugin (except `config` and `compat`) now gates on `init` having run —
+see `${CLAUDE_PLUGIN_ROOT}/reference/init-gate.md` — so this is the thing that should run first on
+a project that's never used this plugin before, not just a nice-to-have.
 
 1. **Scan mechanically, no model call.** Run `${CLAUDE_PLUGIN_ROOT}/scripts/kerrigan-init.sh` — it
    walks `docs/` (or equivalent), checks for `README.md`/`PRODUCT.md`/a roadmap or plan file, lists
@@ -35,3 +35,10 @@ before.
 5. The one exception to "never writes project files": if `${CLAUDE_PLUGIN_ROOT}/BACKLOG.md` doesn't
    exist yet, offer to scaffold it empty — that's this plugin's file, not project documentation.
 6. Report tersely: what got mapped, what got asked, the path written.
+7. **Offer `/kerrigan:config` immediately after, if it hasn't run yet.** Check
+   `${CLAUDE_PLUGIN_ROOT}/scripts/kerrigan-config-check.sh commits_allowed` — a "no config yet"
+   result means the project has never answered the task-source/commit-permission questions. Ask
+   the user whether to run `/kerrigan:config` now, in the same turn, rather than leaving those
+   defaults (no persistent backlog assumption beyond what step 3 found, and — critically —
+   `commits_allowed: false`) unconfirmed until something downstream needs them. This is what makes
+   the config file something written "at the very beginning" rather than discovered piecemeal.

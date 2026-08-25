@@ -8,6 +8,11 @@ A birds-eye snapshot: what's actually happening on the project right now, not wh
 claim. Feeds `/kerrigan:regroup`; also the thing to run before a big planning conversation when
 nobody's sure what state things are actually in.
 
+**Init gate.** Run `${CLAUDE_PLUGIN_ROOT}/scripts/kerrigan-init-check.sh` first — no model call. If
+it reports `NOT_INITIALIZED`, stop here and ask the user whether to run `/kerrigan:init` now
+(recommended) or proceed without it just this once; only continue once they've answered. See
+`${CLAUDE_PLUGIN_ROOT}/reference/init-gate.md`.
+
 1. Dispatch `product-manager` (foreground) with: `BACKLOG.md`, `docs/ROADMAP.md`,
    `PROJECT_PLAN.md`, pointers to `docs/vision/` and `docs/adr/`, the current agent roster
    (`.claude/agents/*.md` — name + description of each), `ROLE_MATRIX.yaml` if it already exists

@@ -12,6 +12,11 @@ explicitly worth it (see `${CLAUDE_PLUGIN_ROOT}/reference/roster-management.md` 
 trigger). Keeping it separate is the point: routing stays cheap and fast for the common case, and
 this detail exists without being loaded into every decision.
 
+**Init gate.** Run `${CLAUDE_PLUGIN_ROOT}/scripts/kerrigan-init-check.sh` first — no model call. If
+it reports `NOT_INITIALIZED`, stop here and ask the user whether to run `/kerrigan:init` now
+(recommended) or proceed without it just this once; only continue once they've answered. See
+`${CLAUDE_PLUGIN_ROOT}/reference/init-gate.md`.
+
 1. **Target**: one named existing role (base or spawned), or — if none given — every role currently
    in `.claude/agents/*.md`.
 

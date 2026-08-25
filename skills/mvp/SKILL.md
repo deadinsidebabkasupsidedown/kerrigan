@@ -9,6 +9,11 @@ configuration, plus a brief roadmap for what comes after. Not a full decompose â
 scope decision and a short staged outline, not an atomic task list (run `/kerrigan:decompose`
 afterward on whatever the MVP scope turns out to be, if it's ready to build).
 
+**Init gate.** Run `${CLAUDE_PLUGIN_ROOT}/scripts/kerrigan-init-check.sh` first â€” no model call. If
+it reports `NOT_INITIALIZED`, stop here and ask the user whether to run `/kerrigan:init` now
+(recommended) or proceed without it just this once; only continue once they've answered. See
+`${CLAUDE_PLUGIN_ROOT}/reference/init-gate.md`.
+
 1. **Apply the clarify gate before dispatching anything.** Per
    `${CLAUDE_PLUGIN_ROOT}/reference/clarify-first.md`: a feature description like "make the
    marketplace better" doesn't give `product-manager` a real target to cut down to a minimal

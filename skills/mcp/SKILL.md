@@ -10,6 +10,11 @@ verified before it's proposed. Never asks the user to paste a secret into chat �
 flows through `claude mcp login`, a masked CLI prompt, or an environment variable the user sets
 themselves.
 
+**Init gate.** Run `${CLAUDE_PLUGIN_ROOT}/scripts/kerrigan-init-check.sh` first — no model call. If
+it reports `NOT_INITIALIZED`, stop here and ask the user whether to run `/kerrigan:init` now
+(recommended) or proceed without it just this once; only continue once they've answered. See
+`${CLAUDE_PLUGIN_ROOT}/reference/init-gate.md`.
+
 1. **Capture the ask and apply the AC cache** — same engine `/kerrigan:clarify` uses, not a
    separate mechanism. Run `${CLAUDE_PLUGIN_ROOT}/scripts/kerrigan-ac-lookup.sh "<the request,
    verbatim>"`. "Connect an external tool" is exactly the kind of task shape that recurs (a

@@ -7,6 +7,11 @@ argument-hint: ""
 Reconciles this plugin's own behavior against the *other* skills installed in the project, so it
 stops covering ground something else already owns more specifically.
 
+**Init gate.** Run `${CLAUDE_PLUGIN_ROOT}/scripts/kerrigan-init-check.sh` first — no model call. If
+it reports `NOT_INITIALIZED`, stop here and ask the user whether to run `/kerrigan:init` now
+(recommended) or proceed without it just this once; only continue once they've answered. See
+`${CLAUDE_PLUGIN_ROOT}/reference/init-gate.md`.
+
 1. Enumerate other installed skills (everything under `.claude/skills/` and every other installed
    plugin besides this one) — read each one's own frontmatter `description` only, not its full
    body; that's their scope, not this command's business.

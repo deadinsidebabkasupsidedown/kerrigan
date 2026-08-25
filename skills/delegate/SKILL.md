@@ -9,6 +9,11 @@ Hands off **one** task end to end: figures out the cheapest good route to do it,
 this is single-task and not a swarm — no user pick-list, it just goes, but it still asks before
 doing anything `[OPERATOR]`.
 
+**Init gate.** Run `${CLAUDE_PLUGIN_ROOT}/scripts/kerrigan-init-check.sh` first — no model call. If
+it reports `NOT_INITIALIZED`, stop here and ask the user whether to run `/kerrigan:init` now
+(recommended) or proceed without it just this once; only continue once they've answered. See
+`${CLAUDE_PLUGIN_ROOT}/reference/init-gate.md`.
+
 1. **Capture the task.** Free text after `delegate` is the task. If empty, take the first
    `[AGENT]`-tagged item in `BACKLOG.md`'s `NOW` section (run `/kerrigan:audit` first if items
    aren't tagged yet). If `NOW` has no `[AGENT]` item, say so and stop.
@@ -48,7 +53,12 @@ doing anything `[OPERATOR]`.
      instance was only for routing, not for doing the work). Use `isolation: "worktree"` for
      code-writing roles so an unattended change stays reversible; skip isolation for roles that
      need the live dev server (e.g. `ux-designer` iterating in a browser) or that only produce a
-     standalone doc (e.g. a research-only role writing to `docs/`, nothing tracked at risk).
+     standalone doc (e.g. a research-only role writing to `docs/`, nothing tracked at risk). Before
+     dispatching, run `${CLAUDE_PLUGIN_ROOT}/scripts/kerrigan-config-check.sh commits_allowed` and
+     carry its result verbatim into the prompt — per
+     `${CLAUDE_PLUGIN_ROOT}/reference/commit-policy.md`, the agent has no other way to know whether
+     it may commit, and the default (no config, or `false`) is always "leave changes uncommitted
+     and describe what you changed."
 
 7. **Log — one line, nothing else, via script.** Call
    `${CLAUDE_PLUGIN_ROOT}/scripts/kerrigan-log.sh delegate "<task, ≤10 words>" "<route used>"

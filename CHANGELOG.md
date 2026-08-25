@@ -1,5 +1,26 @@
 # Changelog
 
+## 1.5.0 — 2026-08-25
+
+- Added an **init gate**: every command except `init`, `config`, `compat`, `backlog`, and `savings`
+  now runs `kerrigan-init-check.sh` (no model call) before doing any of its own work, and stops to
+  ask the user whether to run `/kerrigan:init` first if the project has never been mapped. This
+  reverses `init`'s own original framing ("nothing else hard-depends on init having run") — see
+  `reference/init-gate.md`. Wired into all 18 applicable skills.
+- Added `/kerrigan:config`: a short, one-time interview (task source — internal backlog / external
+  tracker / none — and whether commits are ever allowed without asking) that writes
+  `KERRIGAN_CONFIG.yaml`. `commits_allowed` defaults to `false` and stays `false` until the user
+  explicitly sets it. `init` now offers to run `config` immediately after itself on a fresh
+  project.
+- **Commits now require explicit, on-record permission.** Added `reference/commit-policy.md`: no
+  skill, and no agent a skill dispatches, may run `git commit`/`git push` on its own judgment — a
+  dispatched agent has no way to know a project's policy unless it's told directly, so
+  `/kerrigan:orchestrate` and `/kerrigan:delegate` (the two skills that dispatch code-writing
+  agents) now run `kerrigan-config-check.sh commits_allowed` and paste the literal result into
+  every dispatched agent's prompt. Missing config is treated identically to an explicit "no."
+- Added `scripts/kerrigan-init-check.sh` and `scripts/kerrigan-config-check.sh` — both mechanical,
+  no model call, safe-default-on-missing-file.
+
 ## 1.4.0 — 2026-08-25
 
 1.3.0 added one script and standing rules, which fell short of what the surveyed tools actually

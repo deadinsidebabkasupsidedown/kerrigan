@@ -8,6 +8,11 @@ any action — see `${CLAUDE_PLUGIN_ROOT}/reference/clarify-first.md` for why th
 where it doesn't apply (exploratory requests, requests that already name a concrete target). This
 is the single judgment call in this skill; everything after it is mechanical.
 
+**Init gate.** Run `${CLAUDE_PLUGIN_ROOT}/scripts/kerrigan-init-check.sh` first — no model call. If
+it reports `NOT_INITIALIZED`, stop here and ask the user whether to run `/kerrigan:init` now
+(recommended) or proceed without it just this once; only continue once they've answered. See
+`${CLAUDE_PLUGIN_ROOT}/reference/init-gate.md`.
+
 1. **Decide if this even applies.** If the incoming request already names a concrete target and a
    checkable done-state (a specific file/element, a specific value, a test case, a screenshot to
    match), skip straight to doing the task — this skill's entire cost should be zero for the
