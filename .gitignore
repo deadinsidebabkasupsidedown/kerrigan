@@ -13,6 +13,7 @@ ROUTINES.md
 .last_audit_sha
 AC_INDEX.md
 ac/
+TOKEN_SAVINGS_LOG.md
 
 # routinize's generated per-project automation scripts — not this skill's own code.
 scripts/local/

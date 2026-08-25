@@ -1,5 +1,36 @@
 # Changelog
 
+## 1.4.0 — 2026-08-25
+
+1.3.0 added one script and standing rules, which fell short of what the surveyed tools actually
+are — this release adds the working tools those rules only described, plus a way to check whether
+any of it is actually paying off.
+
+- Added `scripts/kerrigan-search-compress.sh <path> <pattern> [max-matches]`: runs a recursive
+  `rg`/`grep`, and only past a match-count threshold, replaces the raw dump with a per-file
+  breakdown plus the first N hits — token-optimizer's "search compression" surface, as a real
+  script instead of a "prefer `-l`" habit.
+- Added `scripts/kerrigan-bash-compress.sh [--max-lines N] -- <command...>`: runs any command, and
+  only past a line-count threshold, condenses its output to a head/tail plus any
+  error/fail/warn/panic/exception lines — the wrapped command's real exit code always passes
+  through. token-optimizer's "bash output compression," as a real script.
+- Added `scripts/hooks/kerrigan-read-skeleton-nudge.sh`: an opt-in `PreToolUse` hook for `Read` —
+  when a file past a line threshold is about to be read in full, it injects a non-blocking note
+  pointing at `kerrigan-skeleton.sh`, enforcing the locate-before-you-read rule automatically
+  instead of leaving it to a model to remember. Not wired up by a plain install; a project opts in
+  via its own `.claude/settings.json` (see `README.md`'s new Hooks section for the exact config).
+  Confirmed against the current Claude Code hooks contract that `PostToolUse` cannot rewrite output
+  already returned to the model, which is why the compression scripts above are explicit scripts,
+  not hooks.
+- Added measured (not projected) savings tracking: `kerrigan-skeleton.sh`,
+  `kerrigan-search-compress.sh`, and `kerrigan-bash-compress.sh` each log a before/after
+  chars/4 token estimate to `TOKEN_SAVINGS_LOG.md` whenever they actually compress something.
+  `scripts/kerrigan-savings-report.sh` aggregates it (per-script and total, no model call); the new
+  `/kerrigan:savings` command prints that report. Flat log + script, same shape as
+  `DELEGATE_LOG.md`/`RESEARCH_LOG.md`, not a database.
+- `reference/token-economy-prior-art.md` and `reference/context-economy.md` updated to point at
+  these as real tools to run, not habits to remember.
+
 ## 1.3.0 — 2026-08-25
 
 - Added `scripts/kerrigan-skeleton.sh <file-or-dir> [symbol]`: mechanical, no-model-call

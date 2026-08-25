@@ -30,14 +30,29 @@ ground.
 - **Diff-before-re-read** — token-optimizer's "delta mode" (only changed content on a re-read),
   reframed as a standing rule using `git diff`/`git status` directly rather than a hook that
   intercepts every read.
-- **Search/command output compression** — token-optimizer's bash/search compression surfaces,
-  reframed as a standing rule (prefer counts/`-l`/`head` at the call site) rather than a
-  post-hoc interceptor.
+- **Search/command output compression** (`scripts/kerrigan-search-compress.sh`,
+  `scripts/kerrigan-bash-compress.sh`) — token-optimizer's bash/search compression surfaces, built
+  as real scripts a task explicitly runs rather than a hook that rewrites output after the fact
+  (Claude Code hooks can gate/annotate a tool call but can't rewrite output already returned to the
+  model — confirmed against the current hooks contract before deciding this).
 - **Reconcile-before-dispatch, mechanical-first routing** — already this plugin's existing pattern
   (`kerrigan-reconcile.sh`, `kerrigan-slice-scan.sh`) before this survey; ruflo's "89% routing
   accuracy" claim and code-context-engine's retrieval-before-generation both reinforce the same
   shape (cheap mechanical check before an expensive model call), so it's called out here as
   validated, not changed.
+- **Automatic enforcement for one specific, high-value rule** — token-optimizer's core insight that
+  a hook enforces where a prose rule only hopes. Rather than a general hook framework, one narrow,
+  opt-in `PreToolUse` hook (`scripts/hooks/kerrigan-read-skeleton-nudge.sh`) nudges toward
+  `kerrigan-skeleton.sh` when `Read` is about to pull a large file whole — see README.md's Hooks
+  section for why this is opt-in rather than forced on every install, and why it nudges instead of
+  blocking.
+- **Measured, not projected, savings** (`TOKEN_SAVINGS_LOG.md`, `/kerrigan:savings`) —
+  code-context-engine's `cce savings` and token-optimizer's `measure.py savings` both answer "what
+  did this actually save," not just "here's the technique." Reproduced as a flat, append-only log
+  (the same shape as `DELEGATE_LOG.md`/`RESEARCH_LOG.md`) plus a mechanical aggregator script,
+  instead of a database — see "Declined" below for why the SQLite half of that pattern didn't come
+  along. The estimate itself is a chars/4 heuristic, not a real tokenizer count; it's accurate
+  enough for relative before/after comparisons, not for billing.
 
 ## Declined, and why
 
@@ -51,12 +66,13 @@ ground.
 - **SQLite session-metrics / dashboard** (token-optimizer). A measurement and reporting layer, not
   a token-saving technique itself — and a persisted database this plugin's "no DB, no generated
   state beyond flat files" posture already rules out.
-- **Hook-based (`PreToolUse`/`PostToolUse`) automatic interception** (token-optimizer). Works well
-  as a Claude Code project-level hook, but this plugin is meant to install cleanly into any
-  project via a single `.claude/skills/kerrigan` checkout — wiring global tool-use hooks is a
-  bigger, more invasive footprint than a plugin should take on by default. The equivalent behavior
-  is expressed as standing rules in `reference/context-economy.md` instead: same effect, opt-in by
-  being read rather than force-installed.
+- **A general hook framework intercepting every tool call** (token-optimizer's ~9 always-on
+  compression surfaces across every `PreToolUse`/`PostToolUse` event). This plugin installs into
+  arbitrary projects via a single `.claude/skills/kerrigan` checkout; wiring that many hooks by
+  default is a bigger, more invasive footprint than a plugin should take on without being asked.
+  What *was* adopted is narrower and opt-in: one hook, for one rule with a clear payoff (see
+  "Adopted" above), that a project turns on deliberately in its own `.claude/settings.json` rather
+  than getting silently on install.
 - **Queen-led swarm consensus / federation / 100+ role roster** (ruflo). Built for a much larger
   multi-machine, always-on agent fleet; this plugin's `/kerrigan:orchestrate` already covers
   single-project concurrent dispatch via git-worktree-isolated agents, and `/kerrigan:divide`

@@ -95,8 +95,28 @@ if [[ -z "$output" ]]; then
   exit 0
 fi
 
+final="$output"
 if [[ -n "$filter" ]]; then
-  echo "$output" | grep -i -- "$filter" || echo "(no symbol matching '$filter')"
-else
-  echo "$output"
+  final="$(echo "$output" | grep -i -- "$filter" || true)"
+  [[ -z "$final" ]] && final="(no symbol matching '$filter')"
 fi
+echo "$final"
+
+# Log actual measured savings (chars/4 estimate) vs. reading the full
+# file(s) instead — see reference/context-economy.md and `/kerrigan:savings`.
+# Best-effort: never let logging failure affect the script's real output.
+{
+  script_dir="$(dirname "$0")"
+  before_bytes=0
+  while IFS= read -r f; do
+    [[ -z "$f" ]] && continue
+    b="$(wc -c < "$f" 2>/dev/null || echo 0)"
+    before_bytes=$(( before_bytes + b ))
+  done <<< "$files"
+  after_bytes="$(printf '%s' "$final" | wc -c)"
+  before_tok=$(( (before_bytes + 3) / 4 ))
+  after_tok=$(( (after_bytes + 3) / 4 ))
+  if [[ "$before_tok" -gt "$after_tok" ]]; then
+    "$script_dir/kerrigan-savings-log.sh" skeleton "$before_tok" "$after_tok" "$target"
+  fi
+} 2>/dev/null || true

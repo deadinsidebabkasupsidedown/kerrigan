@@ -25,14 +25,18 @@ snapshots are written as flat YAML instead of prose Markdown, subagent dispatche
 slice of a doc that's actually needed (headers, diffs, a single section) instead of full files,
 cheap routing/synthesis steps run on the `haiku` model tier rather than the default, symbol lookups
 go through a mechanical skeleton extraction (`kerrigan-skeleton.sh`) before ever reading a whole
-file, swarm dispatches pre-resolve shared context once instead of letting every agent re-derive it,
-and — because this is a real multi-skill plugin — invoking one command only ever loads that
-command's own `SKILL.md`, not the other seventeen. `reference/context-economy.md` and
-`reference/writing-style.md` state these as standing rules, not habits repeated per command;
-`reference/token-economy-prior-art.md` records what was surveyed from comparable tools and why a
-DB/vector-index approach was deliberately not adopted.
+file, oversized search/command output is condensed by `kerrigan-search-compress.sh`/
+`kerrigan-bash-compress.sh` instead of dumped raw, an opt-in `PreToolUse` hook can enforce the
+skeleton-before-read rule automatically instead of relying on a model remembering it, swarm
+dispatches pre-resolve shared context once instead of letting every agent re-derive it, and —
+because this is a real multi-skill plugin — invoking one command only ever loads that command's own
+`SKILL.md`, not the other twenty. `reference/context-economy.md` and `reference/writing-style.md`
+state these as standing rules, not habits repeated per command; `reference/token-economy-prior-art.md`
+records what was surveyed from comparable tools and why a DB/vector-index approach was deliberately
+not adopted; `/kerrigan:savings` reports what this tooling has actually measured, not just what
+it's designed to do.
 
-Twenty commands, in ten groups. Every command is a separate skill, invoked as
+Twenty-one commands, in ten groups. Every command is a separate skill, invoked as
 `/kerrigan:<name>` (see [Command namespacing](#command-namespacing) below for why):
 
 | Group | Command | What it does |
@@ -44,6 +48,7 @@ Twenty commands, in ten groups. Every command is a separate skill, invoked as
 | | `audit` | Re-sorts and re-tags `BACKLOG.md`: flags weak/stale/underspecified items, splits every line into agent-doable vs. operator-only. Dispatches ADR/vision doc headers and a `git diff` since the last audit, not full files. |
 | | `helicopter` | Birds-eye snapshot — synthesizes the backlog and recent project activity into a role-workload matrix and a task-relationship model, written as YAML. |
 | | `regroup` | Rebalances the agent-roster's competency matrix against the latest `helicopter` snapshot. Only opens the competency graph if a split candidate actually surfaces. |
+| | `savings` | Prints `TOKEN_SAVINGS_LOG.md` as an aggregated report — measured before/after token estimates, not a projection. No model call; backed by `kerrigan-savings-report.sh`. |
 | Self-management | `evolve` | Reconciles this plugin's own behavior against every other installed skill, marking capability that's redundant with one of them. Reads only their frontmatter. |
 | Roster management | `spawn <description>` | Adds a new, clearly-scoped agent to the roster from a text description — infers its tool grants and model tier from precedent, templated via `kerrigan-spawn.sh`. |
 | | `metamorphose` | Rebuilds the whole roster from a tag cloud extracted mechanically (`Grep`/`Bash`) across every current agent's description before any model pass. |
@@ -54,7 +59,7 @@ Twenty commands, in ten groups. Every command is a separate skill, invoked as
 | | `delegate <task>` | Routes, files, and executes one task end to end via the cheapest good route. Routing runs on `haiku`; the log line is appended via `kerrigan-log.sh`. |
 | | `research <topic>` | Spawns a small swarm of research angles and synthesizes a vision/concept/research doc. Subagents are forbidden from writing files; one synthesis pass. |
 | | `summarize` | Rebuilds the project's documentation navigation index from what's actually on disk, by grepping titles/status lines rather than reading full files. |
-| Context & architecture | `slice` | Refreshes `SUMMARY.md` (project root) and a `*.slice.md` per key code directory — the standing architecture map any coding task orients from before exploring cold. Scanning and retrieval are plain scripts (`kerrigan-slice-scan.sh`, `kerrigan-slice-get.sh`), callable directly without invoking this skill at all. A third standalone script, `kerrigan-skeleton.sh <file-or-dir> [symbol]`, extracts declaration-level signatures and line numbers (real parsing via `ctags` when installed, regex fallback otherwise) so a task can find and `Read` just the relevant lines instead of a whole file — this plugin's no-DB substitute for AST/vector code search, see `reference/token-economy-prior-art.md`. |
+| Context & architecture | `slice` | Refreshes `SUMMARY.md` (project root) and a `*.slice.md` per key code directory — the standing architecture map any coding task orients from before exploring cold. Scanning and retrieval are plain scripts (`kerrigan-slice-scan.sh`, `kerrigan-slice-get.sh`), callable directly without invoking this skill at all. Three more standalone scripts round out this plugin's no-DB substitute for AST/vector code search and search/output compression — none require invoking a skill: `kerrigan-skeleton.sh <file-or-dir> [symbol]` extracts declaration-level signatures and line numbers (real parsing via `ctags` when installed, regex fallback otherwise) so a task can `Read` just the relevant lines instead of a whole file; `kerrigan-search-compress.sh <path> <pattern> [max]` condenses a recursive grep/`rg` past a match-count threshold to a per-file breakdown plus the first N hits; `kerrigan-bash-compress.sh -- <command...>` condenses any command's output past a line threshold to a head/tail plus error/fail/warn lines. See `reference/token-economy-prior-art.md` for what these adapt from (and decline from) the surveyed tools, and `/kerrigan:savings` for measured impact. |
 | Automation | `routinize <description>` | Auto-generates a local script for a repeated mechanical operation — takes the model fully out of the loop for it going forward. |
 | Meta-orchestration | `vibe <idea>` | Autonomous chain — `research → mvp → decompose → spawn → audit` — taking an abstract idea to 100% build-ready without spawning the execution swarm itself. |
 
@@ -120,7 +125,7 @@ what makes either of those viable later without a further restructuring.
 
 [jcode](https://github.com/1jehuang/jcode) is a separate harness with its own Claude Code
 compatibility shim, but that shim only walks `.claude/skills/<skill-name>/SKILL.md` one directory
-deep — it has no concept of a plugin manifest, so none of kerrigan's 21 subcommands (which live two
+deep — it has no concept of a plugin manifest, so none of kerrigan's 22 subcommands (which live two
 levels down, at `.claude/skills/kerrigan/skills/<name>/SKILL.md`) are ever discovered. jcode does
 have a first-class project-local skill path though: `.jcode/skills/<name>/SKILL.md`.
 
@@ -144,6 +149,36 @@ Native multi-agent dispatch (`/kerrigan:orchestrate`, `/kerrigan:spawn`) still a
 isn't wired up by this sync; those commands work under jcode for single-agent work but won't spawn
 jcode's native swarm yet.
 
+## Hooks (opt-in — not installed by default)
+
+`scripts/hooks/kerrigan-read-skeleton-nudge.sh` is a `PreToolUse` hook for the `Read` tool: when
+`Read` is about to pull a file past a line-count threshold (default 300, override via
+`KERRIGAN_SKELETON_HINT_LINES`) in full — no `offset`/`limit` given — it injects a non-blocking
+note pointing at `kerrigan-skeleton.sh`. It never blocks or denies the read; it only adds context,
+same posture as the "quality nudges" surveyed in `reference/token-economy-prior-art.md`. This turns
+the "locate before you read" rule in `reference/context-economy.md` from something a model has to
+remember into something enforced automatically — but it's genuinely opt-in, not part of a plain
+plugin install, because wiring a global tool-use hook is a bigger footprint than this plugin takes
+on by default (see `reference/token-economy-prior-art.md`'s "declined" section for the same
+reasoning applied to hooks generally). Requires `python3` (no `jq` dependency).
+
+To opt a project in, add to its `.claude/settings.json`:
+
+```json
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Read",
+        "hooks": [
+          { "type": "command", "command": ".claude/skills/kerrigan/scripts/hooks/kerrigan-read-skeleton-nudge.sh" }
+        ]
+      }
+    ]
+  }
+}
+```
+
 ## Code vs. state
 
 This repository is the **source of truth for the plugin's code** — `.claude-plugin/plugin.json`,
@@ -164,6 +199,9 @@ repository's history:
 - `scripts/local/` — the actual scripts `routinize` generates, per project.
 - `AC_INDEX.md`, `ac/` — the acceptance-criteria cache written by `clarify`: one routing line per
   recognized task shape plus its question-template file.
+- `TOKEN_SAVINGS_LOG.md` — appended by `kerrigan-skeleton.sh`, `kerrigan-search-compress.sh`, and
+  `kerrigan-bash-compress.sh` each time one of them actually compresses something (measured
+  before/after token estimate, never a projection). `/kerrigan:savings` reads it back as a report.
 
 An `update` is a `git pull` against tracked files only, so none of the above are ever at risk of
 being overwritten, reset, or leaked into this repository's history.

@@ -41,11 +41,15 @@ plugin is installed in, follows these:
 - **Diff before you re-read.** If a file was already read earlier in the same task and the only
   question is "did it change since," run `git diff -- <path>` or `git status --porcelain -- <path>`
   instead of a full re-`Read` — the diff (or "no output" for unchanged) answers it directly.
-- **Compress search and command output before it lands in context.** Prefer `grep -c`/`rg -l`/`wc
-  -l` to get a count or file list before dumping every match; pipe verbose command output through
-  `head`/`tail`/`grep` when only the top rows or a specific line matter. A tool call that returns
-  200 lines to answer a yes/no question is a sign the invocation should have been narrower, not
-  that the result needs summarizing after the fact.
+- **Compress search and command output before it lands in context.** For a recursive text search
+  expected to have many hits, run `${CLAUDE_PLUGIN_ROOT}/scripts/kerrigan-search-compress.sh <path>
+  <pattern> [max-matches]` instead of a raw `Grep`/`rg` call — below the threshold it prints every
+  match unchanged, above it a per-file breakdown plus the first N hits instead of a wall of text.
+  For a command expected to produce a long dump (a full test run, a verbose build, a large `git
+  log`), wrap it: `${CLAUDE_PLUGIN_ROOT}/scripts/kerrigan-bash-compress.sh -- <command...>` —
+  same threshold behavior, condensing to a head/tail plus any error/fail/warn lines when the output
+  is long, passing through untouched (and the wrapped command's real exit code, always) when it
+  isn't. Both log actual measured savings to `TOKEN_SAVINGS_LOG.md` — see `/kerrigan:savings`.
 - **Pre-resolve context for dispatched agents; don't make each one re-derive it.** When a step is
   about to hand work to one or more agents that already-known context would answer (a slice, a
   skeleton, a specific diff), fetch it once in the dispatching turn and paste it into the prompt(s)
@@ -58,3 +62,12 @@ plugin is installed in, follows these:
   costs one agent's context-priming overhead instead of *n*. Split into separate agents when tasks
   touch unrelated areas, need different roles, or are large enough that one agent doing all of them
   would itself blow past a reasonable context budget.
+- **These are standing rules for a model to follow, not a guarantee.** A project that wants the
+  locate-before-you-read rule enforced automatically rather than relied on can opt into
+  `scripts/hooks/kerrigan-read-skeleton-nudge.sh` (a `PreToolUse` hook, not installed by default —
+  see `README.md`'s Hooks section). It never blocks a read; it only nudges.
+- **Measure, don't assume.** `kerrigan-skeleton.sh`, `kerrigan-search-compress.sh`, and
+  `kerrigan-bash-compress.sh` each log an actual before/after token estimate to
+  `TOKEN_SAVINGS_LOG.md` whenever they compress something — `/kerrigan:savings` reports the
+  aggregate. When judging whether this plugin's economy tooling is pulling its weight on a given
+  project, read that report instead of assuming these techniques help in the abstract.
