@@ -4,7 +4,7 @@ user-invocable: true
 argument-hint: "[free-text description]"
 ---
 
-**Language & standards.** Reply in the user's language; prompts, agent hand-offs and state files in English (`${CLAUDE_PLUGIN_ROOT}/reference/language.md`). Follow the project's standards where they exist (`${CLAUDE_PLUGIN_ROOT}/reference/standards.md`). Workers run on `haiku`/`sonnet` with `model:` set explicitly (`${CLAUDE_PLUGIN_ROOT}/reference/model-tiers.md`). End every report with the short critical review from `${CLAUDE_PLUGIN_ROOT}/reference/after-task.md`.
+**Language & standards.** Reply in the user's language; prompts, agent hand-offs and state files in English (`${CLAUDE_PLUGIN_ROOT}/reference/language.md`). Follow the project's standards where they exist (`${CLAUDE_PLUGIN_ROOT}/reference/standards.md`). Workers run on `haiku`/`sonnet` with `model:` set explicitly (`${CLAUDE_PLUGIN_ROOT}/reference/model-tiers.md`). End every report with the short critical review from `${CLAUDE_PLUGIN_ROOT}/reference/after-task.md`. Kerrigan's own state files (`PROJECT_MAP.yaml`, `KERRIGAN_CONFIG.yaml`, `BACKLOG.md`, logs) live in the `state:` folder `kerrigan-init-check.sh` prints (or `kerrigan-config-check.sh state_dir`), never in the project root.
 
 Spawns a swarm of specialized agents that work multiple tasks **concurrently**, each in its own
 isolated git worktree. This is the only skill in this plugin that executes work — everything below
@@ -116,7 +116,9 @@ it reports `NOT_INITIALIZED`, stop here and ask the user whether to run `/kerrig
    user for review/merge, don't merge unilaterally. **Done gate:** for each finished agent run
    `${CLAUDE_PLUGIN_ROOT}/scripts/kerrigan-verify.sh <worktree> "<check command from PROJECT_MAP.yaml>" "<task id>"`.
    Only `VERIFIED` counts as done. `FAILED` → re-dispatch once on the next tier up with the failure
-   output (`reference/model-tiers.md`), then report it as failed. `UNVERIFIED` is reported as
+   output (`reference/model-tiers.md`), then report it as failed. Before any re-dispatch, run
+   `kerrigan-usage.sh --since <start> --limit <run_budget_tokens>` (from `kerrigan-config-check.sh
+   run_budget_tokens`; skip when 0): on `BUDGET_EXCEEDED` (exit 3) dispatch nothing more and report. `UNVERIFIED` is reported as
    "not checked", never as done.
 
 9. **Close the loop (kanban mode only).** Once the user has merged (or explicitly abandoned) a swarm member's branch,

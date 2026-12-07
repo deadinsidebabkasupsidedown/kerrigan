@@ -15,20 +15,20 @@ set -euo pipefail
 #   kerrigan-roles.sh count                 roles per source folder
 #
 # Sources, all scanned: roles_path from KERRIGAN_CONFIG.yaml (any number of
-# folders, colon-separated), ${KERRIGAN_HOME}/roles/, .claude/agents/ and, in a
+# folders, colon-separated), ${KERRIGAN_STATE}/roles/, .claude/agents/ and, in a
 # workspace, */.claude/agents/. A role file is an agent file: frontmatter with
 # name, description, optional tags, model, tools; body = system prompt.
 
 here="$(cd "$(dirname "$0")" && pwd)"
 . "$here/_root.sh"
 cmd="${1:-match}"; shift || true
-index="$KERRIGAN_HOME/ROLES_INDEX.tsv"
+index="$KERRIGAN_STATE/ROLES_INDEX.tsv"
 extra="$("$here/kerrigan-config-check.sh" roles_path)"
 [[ "$extra" == unset* ]] && extra=""
 
 command -v python3 >/dev/null || { echo "kerrigan-roles: python3 is required" >&2; exit 1; }
 
-python3 -I - "$cmd" "$index" "$KERRIGAN_HOME/roles" "$extra" "$@" <<'PY'
+python3 -I - "$cmd" "$index" "$KERRIGAN_STATE/roles" "$extra" "$@" <<'PY'
 import sys, os, glob, re, math
 cmd, index, home_roles, extra, *args = sys.argv[1:]
 srcs = [p for p in extra.split(":") if p] + [home_roles, ".claude/agents"] + glob.glob("*/.claude/agents")

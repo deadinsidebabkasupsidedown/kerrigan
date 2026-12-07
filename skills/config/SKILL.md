@@ -4,7 +4,7 @@ user-invocable: true
 argument-hint: ""
 ---
 
-**Language & standards.** Reply in the user's language; prompts, agent hand-offs and state files in English (`${CLAUDE_PLUGIN_ROOT}/reference/language.md`). Follow the project's standards where they exist (`${CLAUDE_PLUGIN_ROOT}/reference/standards.md`). Workers run on `haiku`/`sonnet` with `model:` set explicitly (`${CLAUDE_PLUGIN_ROOT}/reference/model-tiers.md`). End every report with the short critical review from `${CLAUDE_PLUGIN_ROOT}/reference/after-task.md`.
+**Language & standards.** Reply in the user's language; prompts, agent hand-offs and state files in English (`${CLAUDE_PLUGIN_ROOT}/reference/language.md`). Follow the project's standards where they exist (`${CLAUDE_PLUGIN_ROOT}/reference/standards.md`). Workers run on `haiku`/`sonnet` with `model:` set explicitly (`${CLAUDE_PLUGIN_ROOT}/reference/model-tiers.md`). End every report with the short critical review from `${CLAUDE_PLUGIN_ROOT}/reference/after-task.md`. Kerrigan's own state files (`PROJECT_MAP.yaml`, `KERRIGAN_CONFIG.yaml`, `BACKLOG.md`, logs) live in the `state:` folder `kerrigan-init-check.sh` prints (or `kerrigan-config-check.sh state_dir`), never in the project root.
 
 Writes `KERRIGAN_CONFIG.yaml` — the short, machine-checked policy file every other command in this
 plugin consults before assuming a task source or running `git commit`. Two questions, not a full
@@ -41,7 +41,7 @@ hasn't touched yet.
      `nls-kz/standards`)? Ask for its path; empty if none. Projects with their own
      `docs/standards/` copy use that copy first (`reference/standards.md`).
 
-3. **Write `${CLAUDE_PLUGIN_ROOT}/KERRIGAN_CONFIG.yaml`** (gitignored, same family as
+3. **Write `<state>/KERRIGAN_CONFIG.yaml`** (gitignored, same family as
    `ROLE_MATRIX.yaml` — machine-checked, not a human-curated doc):
    ```yaml
    # kerrigan project config — written by /kerrigan:config.
@@ -57,6 +57,7 @@ hasn't touched yet.
    worker_models: haiku,sonnet     # tiers dispatched workers may use
    roles_path: ""                  # extra role catalog folders, colon-separated
    port_registry: docs/port/registry.yaml
+   run_budget_tokens: 0            # runaway guard per run (input+cache_write+output); 0 = off
    ```
 
 4. Report tersely: what got set, and — if `commits_allowed: true` — restate the scope note back so

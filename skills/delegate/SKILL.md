@@ -4,7 +4,7 @@ user-invocable: true
 argument-hint: "<task>"
 ---
 
-**Language & standards.** Reply in the user's language; prompts, agent hand-offs and state files in English (`${CLAUDE_PLUGIN_ROOT}/reference/language.md`). Follow the project's standards where they exist (`${CLAUDE_PLUGIN_ROOT}/reference/standards.md`). Workers run on `haiku`/`sonnet` with `model:` set explicitly (`${CLAUDE_PLUGIN_ROOT}/reference/model-tiers.md`). End every report with the short critical review from `${CLAUDE_PLUGIN_ROOT}/reference/after-task.md`.
+**Language & standards.** Reply in the user's language; prompts, agent hand-offs and state files in English (`${CLAUDE_PLUGIN_ROOT}/reference/language.md`). Follow the project's standards where they exist (`${CLAUDE_PLUGIN_ROOT}/reference/standards.md`). Workers run on `haiku`/`sonnet` with `model:` set explicitly (`${CLAUDE_PLUGIN_ROOT}/reference/model-tiers.md`). End every report with the short critical review from `${CLAUDE_PLUGIN_ROOT}/reference/after-task.md`. Kerrigan's own state files (`PROJECT_MAP.yaml`, `KERRIGAN_CONFIG.yaml`, `BACKLOG.md`, logs) live in the `state:` folder `kerrigan-init-check.sh` prints (or `kerrigan-config-check.sh state_dir`), never in the project root.
 
 Hands off **one** task end to end: figures out the cheapest good route to do it, files it in
 `BACKLOG.md`, executes via that route, and logs it in one line. Unlike `/kerrigan:orchestrate`,
@@ -43,8 +43,8 @@ it reports `NOT_INITIALIZED`, stop here and ask the user whether to run `/kerrig
    that's also a valid recommendation for the junior to make.
 
 4. **Confirm the route yourself.** Sanity-check the junior's pick against what you actually know
-   about the project (e.g. never route anything toward payments/escrow — permanent non-goal, see
-   `BACKLOG.md`'s `DEFERRED` bucket). Overrule it if wrong; note the override when you log (step 7).
+   about the project (e.g. never route anything toward a permanent non-goal listed in
+   `BACKLOG.md`'s `DEFERRED` bucket or the project's standards). Overrule it if wrong; note the override when you log (step 7).
 
 5. **File it in the backlog (kanban mode only; skip in `plain`).** Add one line to `BACKLOG.md`'s `NOW` section, tagged `[AGENT]` or
    `[OPERATOR]` per `audit`'s criteria, with the chosen route noted in parentheses (e.g. "(via
@@ -57,7 +57,8 @@ it reports `NOT_INITIALIZED`, stop here and ask the user whether to run `/kerrig
      `haiku` or `sonnet`, per `${CLAUDE_PLUGIN_ROOT}/reference/model-tiers.md`; never inherit the
      main thread's model). When it finishes, run the done gate:
      `${CLAUDE_PLUGIN_ROOT}/scripts/kerrigan-verify.sh <worktree> "<check command>" "<task>"`. Only
-     `VERIFIED` is done; `FAILED` gets one re-dispatch on the next tier up. Use `isolation: "worktree"` for
+     `VERIFIED` is done; `FAILED` gets one re-dispatch on the next tier up, unless
+     `kerrigan-usage.sh --since <start> --limit <run_budget_tokens>` reports `BUDGET_EXCEEDED`. Use `isolation: "worktree"` for
      code-writing roles so an unattended change stays reversible; skip isolation for roles that
      need the live dev server (e.g. `ux-designer` iterating in a browser) or that only produce a
      standalone doc (e.g. a research-only role writing to `docs/`, nothing tracked at risk). Before
@@ -74,9 +75,8 @@ it reports `NOT_INITIALIZED`, stop here and ask the user whether to run `/kerrig
    "<duration>" "<tokens>"`, with `<tokens>` taken from
    `kerrigan-usage.sh --since <start> --log "<task>"` (real usage from the transcripts) — the script owns the timestamp and separator formatting, so this step
    is a mechanical call, not a model-authored line. No prose recap, no reasoning dump — this is a
-   cost ledger, not a report. Token figures are best-effort: no tool in this environment exposes
-   exact per-agent usage, so pass a figure only if an agent actually self-reports one, otherwise
-   pass `n/a` — never invent a number. Duration is real: note the wall-clock time between step 3
+   cost ledger, not a report. Pass the total `kerrigan-usage.sh` printed; if it found no
+   transcripts, pass `n/a` — never invent a number. Duration is real: note the wall-clock time between step 3
    starting and step 6 finishing.
 
 8. **Close the loop (kanban mode only).** Once execution finishes (or a branch is ready for review), update/remove

@@ -5,11 +5,14 @@ set -euo pipefail
 # that assumes a backlog source, checks this first (see reference/commit-policy.md). Missing
 # config is always the safe default (never commit, unknown task source), never an error.
 #
-# Usage: kerrigan-config-check.sh <commits_allowed|task_source|external_tracker_name|backlog_mirror|commits_note|standards_path|workflow|slices|worker_models|orchestrator_model|roles_path|port_registry>
+# Usage: kerrigan-config-check.sh <state_dir|commits_allowed|task_source|external_tracker_name|backlog_mirror|commits_note|standards_path|workflow|slices|worker_models|orchestrator_model|roles_path|port_registry|run_budget_tokens>
 
 . "$(dirname "$0")/_root.sh"
-config="$KERRIGAN_HOME/KERRIGAN_CONFIG.yaml"
+config="$KERRIGAN_STATE/KERRIGAN_CONFIG.yaml"
 field="${1:?usage: kerrigan-config-check.sh <field>}"
+
+# Where kerrigan's state files live (see _root.sh) — not a config field.
+if [[ "$field" == "state_dir" ]]; then echo "$KERRIGAN_STATE"; exit 0; fi
 
 # Defaults for optional fields, used when the config or the field is missing.
 default_for() {
@@ -20,6 +23,7 @@ default_for() {
     orchestrator_model) echo "inherit" ;;
     roles_path) echo "" ;;
     port_registry) echo "docs/port/registry.yaml" ;;
+    run_budget_tokens) echo "0" ;;   # runaway guard per orchestrate/delegate run; 0 = off
     *) return 1 ;;
   esac
 }

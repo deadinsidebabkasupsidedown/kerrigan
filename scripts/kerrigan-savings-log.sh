@@ -20,7 +20,7 @@ fi
 
 script_name="$1"; before="$2"; after="$3"; label="$4"
 . "$(dirname "$0")/_root.sh"
-state_dir="$KERRIGAN_HOME"
+state_dir="$KERRIGAN_STATE"
 mkdir -p "$state_dir"
 ts="$(date '+%Y-%m-%d %H:%M')"
 

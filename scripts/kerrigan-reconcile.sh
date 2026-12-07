@@ -9,7 +9,7 @@ set -euo pipefail
 
 . "$(dirname "$0")/_root.sh"
 
-state_dir="$KERRIGAN_HOME"
+state_dir="$KERRIGAN_STATE"
 backlog="$state_dir/BACKLOG.md"
 plan="PROJECT_PLAN.md"
 

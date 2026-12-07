@@ -3,7 +3,7 @@ description: Use before starting a change/build task whose "done" state isn't co
 argument-hint: "<task text>"
 ---
 
-**Language & standards.** Reply in the user's language; prompts, agent hand-offs and state files in English (`${CLAUDE_PLUGIN_ROOT}/reference/language.md`). Follow the project's standards where they exist (`${CLAUDE_PLUGIN_ROOT}/reference/standards.md`). Workers run on `haiku`/`sonnet` with `model:` set explicitly (`${CLAUDE_PLUGIN_ROOT}/reference/model-tiers.md`). End every report with the short critical review from `${CLAUDE_PLUGIN_ROOT}/reference/after-task.md`.
+**Language & standards.** Reply in the user's language; prompts, agent hand-offs and state files in English (`${CLAUDE_PLUGIN_ROOT}/reference/language.md`). Follow the project's standards where they exist (`${CLAUDE_PLUGIN_ROOT}/reference/standards.md`). Workers run on `haiku`/`sonnet` with `model:` set explicitly (`${CLAUDE_PLUGIN_ROOT}/reference/model-tiers.md`). End every report with the short critical review from `${CLAUDE_PLUGIN_ROOT}/reference/after-task.md`. Kerrigan's own state files (`PROJECT_MAP.yaml`, `KERRIGAN_CONFIG.yaml`, `BACKLOG.md`, logs) live in the `state:` folder `kerrigan-init-check.sh` prints (or `kerrigan-config-check.sh state_dir`), never in the project root.
 
 Turns a vague change/build request into a small, concrete, checkable acceptance criterion before
 any action — see `${CLAUDE_PLUGIN_ROOT}/reference/clarify-first.md` for why this gate exists and
@@ -55,7 +55,7 @@ it reports `NOT_INITIALIZED`, stop here and ask the user whether to run `/kerrig
      step 3's logging, so the brand-new entry isn't left at `use_count=0`.
 
 5. **Compact only when it's actually gotten large.** `AC_INDEX.md`'s `COUNT` from step 2 is free —
-   don't add a separate check for this. If `COUNT` crosses ~25, read `${CLAUDE_PLUGIN_ROOT}/AC_INDEX.md`
+   don't add a separate check for this. If `COUNT` crosses ~25, read `<state>/AC_INDEX.md`
    directly (it's small even at that size) and look for near-duplicate keyword sets or entries
    whose `last_used` is old and `use_count` is 0-1. If any exist, dispatch one `Agent` call
    (`model: "haiku"` — this is naming/dedup, not deep reasoning, same tier as `/kerrigan:init`'s

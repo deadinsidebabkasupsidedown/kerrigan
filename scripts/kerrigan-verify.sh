@@ -12,6 +12,8 @@ set -uo pipefail
 # Usage: kerrigan-verify.sh <dir> ["<check command>"] ["<task label>"]
 #   Without a command: `make check` if the Makefile has a check target, else
 #   `npm test` / `go test ./...` / `composer test` / `flutter test` by marker.
+# The check is killed after KERRIGAN_VERIFY_TIMEOUT seconds (default 900) and
+# reported FAILED(124), so a hung test run cannot stall an unattended loop.
 
 dir="${1:?usage: kerrigan-verify.sh <dir> [\"<check command>\"] [\"<task label>\"]}"
 cmd="${2:-}"
@@ -30,7 +32,7 @@ if [[ -z "$cmd" ]]; then
   fi
 fi
 
-log="$KERRIGAN_HOME/VERIFY_LOG.md"
+log="$KERRIGAN_STATE/VERIFY_LOG.md"
 ts="$(date '+%Y-%m-%d %H:%M')"
 
 if [[ -z "$cmd" ]]; then
@@ -39,14 +41,16 @@ if [[ -z "$cmd" ]]; then
   exit 2
 fi
 
-out="$("$here/kerrigan-bash-compress.sh" --max-lines 40 -- bash -c "$cmd" 2>&1)"
+limit="${KERRIGAN_VERIFY_TIMEOUT:-900}"
+if command -v timeout >/dev/null; then run=(timeout -k 10 "$limit" bash -c "$cmd"); else run=(bash -c "$cmd"); fi
+out="$("$here/kerrigan-bash-compress.sh" --max-lines 40 -- "${run[@]}" 2>&1)"
 code=$?
 if [[ $code -eq 0 ]]; then
   echo "VERIFIED — \`$cmd\` exited 0 in $dir"
   echo "$ts | VERIFIED | $dir | $cmd | $label" >> "$log"
   exit 0
 fi
-echo "FAILED — \`$cmd\` exited $code in $dir"
+[[ $code -eq 124 ]] && echo "FAILED — \`$cmd\` timed out after ${limit}s in $dir" || echo "FAILED — \`$cmd\` exited $code in $dir"
 echo "$out"
 echo "$ts | FAILED($code) | $dir | $cmd | $label" >> "$log"
 exit 1

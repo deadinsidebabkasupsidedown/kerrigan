@@ -8,7 +8,7 @@ argument-hint: ""
 
 **Kanban only.** If `kerrigan-config-check.sh workflow` says `plain` (`${CLAUDE_PLUGIN_ROOT}/reference/modes.md`), say kanban is off and offer to turn it on via `/kerrigan:config`; stop unless the user says to go ahead.
 
-1. Read `${CLAUDE_PLUGIN_ROOT}/BACKLOG.md`.
+1. Read `<state>/BACKLOG.md`, where `<state>` is what `${CLAUDE_PLUGIN_ROOT}/scripts/kerrigan-config-check.sh state_dir` prints.
 2. Print it to the user as-is (it's already the summary — don't re-expand it into prose, don't
    re-fetch ROADMAP.md/PROJECT_PLAN.md to cross-check unless the user asks for detail on a
    specific line).

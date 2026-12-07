@@ -232,6 +232,10 @@ repository's history:
   ever allowed without asking (default `false` until the user explicitly says otherwise). Every
   other command checks this before assuming either — see `reference/commit-policy.md`.
 
+These live in the install folder for the clone layout above. A marketplace or `--plugin-dir`
+install keeps them in `<project>/.claude/kerrigan/` instead (`KERRIGAN_STATE` overrides either);
+`kerrigan-config-check.sh state_dir` prints the folder in use.
+
 An `update` is a `git pull` against tracked files only, so none of the above are ever at risk of
 being overwritten, reset, or leaked into this repository's history.
 

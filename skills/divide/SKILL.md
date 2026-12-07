@@ -4,7 +4,7 @@ user-invocable: true
 argument-hint: "[role]"
 ---
 
-**Language & standards.** Reply in the user's language; prompts, agent hand-offs and state files in English (`${CLAUDE_PLUGIN_ROOT}/reference/language.md`). Follow the project's standards where they exist (`${CLAUDE_PLUGIN_ROOT}/reference/standards.md`). Workers run on `haiku`/`sonnet` with `model:` set explicitly (`${CLAUDE_PLUGIN_ROOT}/reference/model-tiers.md`). End every report with the short critical review from `${CLAUDE_PLUGIN_ROOT}/reference/after-task.md`.
+**Language & standards.** Reply in the user's language; prompts, agent hand-offs and state files in English (`${CLAUDE_PLUGIN_ROOT}/reference/language.md`). Follow the project's standards where they exist (`${CLAUDE_PLUGIN_ROOT}/reference/standards.md`). Workers run on `haiku`/`sonnet` with `model:` set explicitly (`${CLAUDE_PLUGIN_ROOT}/reference/model-tiers.md`). End every report with the short critical review from `${CLAUDE_PLUGIN_ROOT}/reference/after-task.md`. Kerrigan's own state files (`PROJECT_MAP.yaml`, `KERRIGAN_CONFIG.yaml`, `BACKLOG.md`, logs) live in the `state:` folder `kerrigan-init-check.sh` prints (or `kerrigan-config-check.sh state_dir`), never in the project root.
 
 Writes the **lazily-consulted** role-fission graph: for a role whose stated competency is too
 broad or too expensive for a specific narrow task, what finer-grained (and often cheaper) sub-
@@ -29,7 +29,7 @@ it reports `NOT_INITIALIZED`, stop here and ask the user whether to run `/kerrig
    specialists in parallel beats one generalist serializing the work. A role with no honest
    fission candidates gets no entry — don't invent one to fill space.
 
-3. **Write/update `${CLAUDE_PLUGIN_ROOT}/COMPETENCY_GRAPH.yaml`** (create if missing) as flat YAML,
+3. **Write/update `<state>/COMPETENCY_GRAPH.yaml`** (create if missing) as flat YAML,
    not Markdown sections — this file is only ever machine-consulted (step 2a of `regroup`, the
    consultation rule in `reference/roster-management.md`), never read by a human as a report, so
    there's no reason to pay Markdown's prose/table overhead on either the write or the lazy re-read:

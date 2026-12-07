@@ -3,7 +3,7 @@
 Claude Code puts the description of every agent in `.claude/agents/` into every session's
 context. Fine for 5 roles, ruinous for 1000. So a big roster lives in a **catalog** instead:
 
-- Catalog folders: `${CLAUDE_PLUGIN_ROOT}/roles/` (gitignored, per install) and any folders in
+- Catalog folders: `roles/` in the state folder (`kerrigan-config-check.sh state_dir`, gitignored, per install) and any folders in
   `roles_path` (`KERRIGAN_CONFIG.yaml`, colon-separated, e.g. a shared team repo of roles). Drop
   any number of role files there: same format as an agent file, plus optional `tags:`.
   ```markdown

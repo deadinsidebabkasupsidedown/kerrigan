@@ -6,15 +6,19 @@ set -euo pipefail
 # silently guesses on a project init has never touched.
 #
 # Usage: kerrigan-init-check.sh
-# Prints INITIALIZED (exit 0) if PROJECT_MAP.yaml exists, NOT_INITIALIZED (exit 1) otherwise.
+# Prints INITIALIZED (exit 0) if PROJECT_MAP.yaml exists, NOT_INITIALIZED (exit 1) otherwise,
+# then "state: <dir>" — the folder that holds every kerrigan state file
+# (PROJECT_MAP.yaml, KERRIGAN_CONFIG.yaml, BACKLOG.md, logs). Read and write them there.
 
 . "$(dirname "$0")/_root.sh"
-state_dir="$KERRIGAN_HOME"
+state_dir="$KERRIGAN_STATE"
 
 if [[ -f "$state_dir/PROJECT_MAP.yaml" ]]; then
   echo "INITIALIZED"
+  echo "state: $state_dir"
   exit 0
 else
   echo "NOT_INITIALIZED"
+  echo "state: $state_dir"
   exit 1
 fi

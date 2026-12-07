@@ -1,5 +1,24 @@
 # Changelog
 
+## 1.7.1 — 2026-12-07
+
+Fixes from the autonomy/cost audit.
+
+- **Works outside `.claude/skills/kerrigan`.** `_root.sh` used `<plugin>/../../..` as the project
+  root, which pointed into the plugin cache for a marketplace or `--plugin-dir` install, and kept
+  state there (shared by every project, lost on update). Now: `KERRIGAN_ROOT`, else the documented
+  clone layout (unchanged), else `CLAUDE_PROJECT_DIR`/the current folder; state goes to
+  `KERRIGAN_STATE` (the install folder for the clone layout, `<root>/.claude/kerrigan/` otherwise).
+- **One place for state.** `kerrigan-init-check.sh` prints `state: <dir>`,
+  `kerrigan-config-check.sh state_dir` too, and every skill says state files live there, not in the
+  project root (scripts and skills could disagree on where `BACKLOG.md` is).
+- **Runaway guards.** `kerrigan-verify.sh` kills a check after `KERRIGAN_VERIFY_TIMEOUT` seconds
+  (default 900) and reports it FAILED. `kerrigan-usage.sh --limit N` exits 3 with
+  `BUDGET_EXCEEDED`; `orchestrate`/`delegate` check it against `run_budget_tokens` (config, 0 = off)
+  before any re-dispatch.
+- `delegate`: dropped a stale "no tool exposes usage" note and a project-specific example; the
+  hook script points at the README section that exists.
+
 ## 1.7.0 — 2026-12-07
 
 - **Done = checked.** `scripts/kerrigan-verify.sh <dir> [cmd]` runs the project's check (`make
