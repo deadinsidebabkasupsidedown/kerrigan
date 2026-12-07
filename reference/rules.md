@@ -16,9 +16,11 @@ The short form of the standing rules. Open the linked file only when a step need
    or `sonnet` (cheapest that fits), never inherited. A worker that fails the done gate gets one
    retry on the next tier. Detail: `reference/model-tiers.md`.
 4. **Done = checked.** Work is done only when `kerrigan-verify.sh` says `VERIFIED`.
-5. **Commits.** Only when `kerrigan-config-check.sh commits_allowed` says `true`, or `branch` and
-   the agent is on its own non-default branch. Paste that result into every agent prompt. Push,
-   merge, rebase: never without a human yes. Detail: `reference/commit-policy.md`.
+5. **Git.** `kerrigan-run.sh perms` says how far you may go: `none`, `commit` (own branches
+   only), `push`, `pr`, `merge`. The user can raise it for one job in plain words; record that
+   with `kerrigan-run.sh grant`. Tell every agent its commit line. Deliver only through
+   `kerrigan-ship.sh`. Never force-push, never commit to the base branch, never merge unchecked.
+   Detail: `reference/commit-policy.md`.
 6. **State.** Kerrigan's own files (`PROJECT_MAP.yaml`, `KERRIGAN_CONFIG.yaml`, `BACKLOG.md`,
    logs, run journals) live in the `state:` folder `kerrigan-init-check.sh` prints, never in the
    project root.

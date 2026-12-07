@@ -17,6 +17,13 @@ set -euo pipefail
 #   kerrigan-run.sh resume                     open run's unfinished tasks; exit 1 if no open run
 #   kerrigan-run.sh counts [run id]            one line: done=N failed=N blocked=N ...
 #   kerrigan-run.sh end "<reason>"             close the open run, print counts
+#   kerrigan-run.sh grant <none|commit|push|pr|merge> [specs]
+#        the user's one-time permission for this run, said in the conversation
+#        ("можешь пушить и мержить", "merge it when green"); `specs` = the user
+#        also approved specs without a stop. Lives in the run, not the config.
+#   kerrigan-run.sh perms                      effective permissions: the higher of
+#        git_permissions (config) and the open run's grant; prints "git: <level>"
+#        and "specs: ask|approved"
 # Files: <state>/runs/<id>.json, <state>/runs/OPEN (id of the open run).
 
 . "$(dirname "$0")/_root.sh"
@@ -27,9 +34,11 @@ for _ in $(seq 1 100); do mkdir "$lock" 2>/dev/null && break; sleep 0.1; done
 [[ -d "$lock" ]] || { echo "kerrigan-run: could not take $lock" >&2; exit 1; }
 trap 'rmdir "$lock" 2>/dev/null || true' EXIT
 
-python3 -I - "$dir" "$@" <<'PY'
+cfg_git="$("$KERRIGAN_HOME/scripts/kerrigan-config-check.sh" git_permissions | cut -d' ' -f1)"
+python3 -I - "$dir" "$cfg_git" "$@" <<'PY'
 import json, os, sys, datetime
-d, cmd, *args = sys.argv[1:] + ([] if len(sys.argv) > 2 else ["status"])
+d, cfg_git, cmd, *args = sys.argv[1:] + ([] if len(sys.argv) > 3 else ["status"])
+LEVELS = ["none", "commit", "push", "pr", "merge"]
 now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 openf = os.path.join(d, "OPEN")
 TERMINAL = {"done", "blocked", "skipped"}
@@ -110,6 +119,15 @@ elif cmd == "end":
     run["ended"] = now; run["end_reason"] = args[0] if args else ""
     save(run); os.remove(openf)
     print(f"run {run['id']} ended: {run['end_reason']}\n{counts(run)}")
+elif cmd == "grant":
+    run = need_open()
+    if not args or args[0] not in LEVELS: print(f"grant needs one of {LEVELS}"); sys.exit(1)
+    run["grant"] = args[0]; run["approve_specs"] = "specs" in args[1:]
+    save(run); print(f"run {run['id']}: granted git {args[0]}" + (", specs approved" if run["approve_specs"] else ""))
+elif cmd == "perms":
+    rid = open_id(); run = load(rid) if rid else {}
+    lvl = max(cfg_git if cfg_git in LEVELS else "none", run.get("grant", "none"), key=LEVELS.index)
+    print(f"git: {lvl}\nspecs: {'approved' if run.get('approve_specs') else 'ask'}")
 else:
     print(f"unknown command {cmd}"); sys.exit(1)
 PY

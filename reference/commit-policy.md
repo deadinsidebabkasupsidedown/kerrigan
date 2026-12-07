@@ -1,33 +1,40 @@
-# Commit policy
+# Git permissions
 
-Standing rule, not a per-skill habit: no skill in this plugin, and no agent it dispatches, runs
-`git commit` (or `git push`) on its own judgment. This isn't Claude Code's own "only commit when
-asked" default restated — it exists because a skill's own instructions, or a prompt written for a
-dispatched agent, count as that agent being "asked" the moment they mention committing, even
-without the actual human saying so for this specific run. This is the harder rule this plugin holds
-itself to: **commits happen only when the user has explicitly said, in `KERRIGAN_CONFIG.yaml`, that
-they're allowed.**
+No skill in this plugin, and no agent it dispatches, does a git action the user has not allowed.
+Allowed means one of two things, and nothing else (not a skill's text, not an agent's judgment):
 
-- Before any step that would otherwise commit, run
-  `${CLAUDE_PLUGIN_ROOT}/scripts/kerrigan-config-check.sh commits_allowed`. `true`: commit.
-  `branch`: commit only on the agent's own non-default branch (its worktree branch), never on
-  `main`/`master`/the default branch: the setting for unattended loops, so a later session can
-  pick the work up from the branch. Anything else — including "no config yet" — means: do not commit. Leave changes staged or
-  sitting uncommitted on whatever branch/worktree they're in, and say so explicitly in the report
-  ("N files changed, uncommitted, awaiting your go-ahead — run `/kerrigan:config` to change this").
-- **This has to be told to the agent, not assumed.** A dispatched `Agent` has no way to read this
-  project's config unless it's handed the answer directly — it has no memory of this conversation
-  and no reason to go looking for a config file it doesn't know exists.
-  `/kerrigan:orchestrate` and `/kerrigan:delegate` — the two skills that dispatch code-writing
-  agents — must run the check themselves and paste the literal result into every dispatched
-  agent's prompt (e.g. "Commits are not allowed for this task — leave your changes uncommitted and
-  describe what you changed" or, only when the check says `true`, "Commits are allowed for this
-  task — commit with a clear message when done"). Never leave a dispatched agent to default to its
-  own judgment on this.
-- No config yet is not silence to fill with a guess — it's treated identically to an explicit "no."
-  `/kerrigan:config` exists precisely so that silence stops being the thing this policy runs on.
-- **Project rules for the commit itself.** When a commit is allowed, its message follows the
-  project's format (`reference/standards.md`), e.g. NLS GIT-1: `type(module): english description
-  #KEY-####`, in English (LANG-2). No ticket key known: ask, never invent one (AI-6). A project
-  rule that is stricter than `commits_allowed` wins: `git push`, `merge` and `rebase` still need
-  an explicit yes every time (GIT-5, AI-4), and `--no-verify` / `--force` are never used (AI-5).
+1. **The config:** `git_permissions` in `KERRIGAN_CONFIG.yaml`, the standing level.
+2. **The conversation:** the user's own words in the current request ("запушь", "открой PR",
+   "мержи, когда зелёное", "push and merge it"). That is a grant for this run only:
+   `kerrigan-run.sh grant <level> [specs]`. It is kept in the run journal, so it survives context
+   compaction and a resumed run, and it ends with the run. "Always" / "впредь" in the same words
+   → also write it to the config.
+
+`kerrigan-run.sh perms` prints the effective level (the higher of the two). Read it before any
+git action and paste the matching line into every agent prompt; a fresh agent has no other way
+to know.
+
+| Level | Allows | Default |
+|---|---|---|
+| `none` | nothing: changes stay uncommitted in the worktrees | old configs with `commits_allowed: false` |
+| `commit` | commits on kerrigan's own branches (task worktrees, `kerrigan/<run>`); never on the user's branch | no config at all |
+| `push` | + `git push -u origin <kerrigan branch>` | |
+| `pr` | + open a pull request against the user's base branch | |
+| `merge` | + merge that PR once its checks are green and the local check is `VERIFIED` | |
+
+`commits_allowed: true` / `branch` in an older config reads as `commit`.
+
+## Always, whatever the level
+
+- Delivery goes through `kerrigan-ship.sh`, which enforces the rest of this list.
+- Never force-push, never rewrite pushed history, never push or commit to the base branch
+  directly, never `--no-verify` (AI-5).
+- Never merge a red, pending or unchecked result. No check command → at most a PR.
+- A project rule stricter than the level wins. NLS GIT-5 / AI-4 want an explicit yes for push and
+  merge: the user's grant in the conversation, or `git_permissions` they wrote, is that yes; a
+  level that only came from a default is not.
+- Commit messages follow the project's format (`reference/standards.md`), e.g. NLS GIT-1
+  `type(module): english description #KEY-####`. No ticket key known: leave it out, never invent
+  one (AI-6).
+- Infra, CI config, DB wipes, anything sent to an external system other than the PR itself (AI-4)
+  are not covered by any level: they need their own yes.

@@ -73,6 +73,16 @@ Language: reply in the user's language, work in English (`${CLAUDE_PLUGIN_ROOT}/
 8. Report tersely, in the user's language: mode, projects mapped, agents created, config filled,
    what was asked, the path written.
 9. **Offer `/kerrigan:config` immediately after, if it hasn't run yet.** Check
-   `${CLAUDE_PLUGIN_ROOT}/scripts/kerrigan-config-check.sh commits_allowed`. A "no config yet"
+   `${CLAUDE_PLUGIN_ROOT}/scripts/kerrigan-config-check.sh task_source`. A "no config yet"
    result means the project has never answered the task-source/commit-permission/standards
    questions. Ask whether to run `/kerrigan:config` now, in the same turn.
+
+10. **Route plain requests to kerrigan.** Unless the project's `CLAUDE.md` already mentions
+    `/kerrigan:go`, offer (in the same question round as step 9) to append two lines to it —
+    create the file if missing — so every future session hands work to kerrigan without the
+    user naming it:
+    ```
+    ## Kerrigan
+    For any request to build, add, fix, change, port or ship something here, use the `/kerrigan:go` skill.
+    ```
+    Skip when the user declines; the skill's own description still routes most requests.

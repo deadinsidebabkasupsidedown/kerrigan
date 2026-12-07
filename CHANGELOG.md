@@ -1,5 +1,26 @@
 # Changelog
 
+## 1.9.0 — 2026-12-07
+
+Just ask: kerrigan does the rest in the same session.
+
+- **`/kerrigan:go`**, the front door. Its description routes plain requests in any language
+  ("добавь экспорт в CSV и залей") to it. In one session: at most one round of questions, plan,
+  journaled waves of parallel agents until done, checks, one retry in the same worktree,
+  integration of task branches, delivery, report. No scripts for the user to run. `init` offers
+  a two-line `CLAUDE.md` note so every session routes work to it.
+- **Git permission levels** `git_permissions: none | commit | push | pr | merge` (default
+  `commit`, on kerrigan's own branches only). The user can grant more for one job in the request
+  itself (`kerrigan-run.sh grant`). The grant is kept in the run journal and ends with the run.
+  `kerrigan-run.sh perms` prints the effective level. Old `commits_allowed` configs map onto it.
+- **`scripts/kerrigan-ship.sh`**: `integrate` merges task branches into `kerrigan/<run>` in its
+  own worktree (conflicts listed, not forced). `ship` verifies, then commits, pushes, opens a PR
+  and merges after green checks, only as far as allowed. It never force-pushes, never ships from
+  the base branch, never merges red or unchecked work.
+- `max_waves` default 8, `merge_method` (squash). `reference/commit-policy.md` rewritten around
+  the levels; spec approval can be waived for one run (`grant … specs`).
+
+
 ## 1.8.0 — 2026-12-07
 
 Ready for unattended agent loops.

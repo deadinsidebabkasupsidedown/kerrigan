@@ -13,7 +13,7 @@ interview; this is policy, not project mapping (`/kerrigan:init` does that). Exe
 hasn't touched yet.
 
 1. **Check for an existing config first.** Run
-   `${CLAUDE_PLUGIN_ROOT}/scripts/kerrigan-config-check.sh commits_allowed` and
+   `${CLAUDE_PLUGIN_ROOT}/scripts/kerrigan-config-check.sh git_permissions` and
    `... task_source`. If `KERRIGAN_CONFIG.yaml` already exists, print its current settings and ask
    whether the user wants to change anything — don't re-run the full interview against an
    already-answered project.
@@ -25,11 +25,11 @@ hasn't touched yet.
      tracked between them)?
    - If external tracker: should `BACKLOG.md` still exist as a local mirror/log, or should this
      plugin defer to the external tracker entirely and never write `BACKLOG.md`?
-   - **Commit policy** — may this plugin, or any agent it dispatches, ever run `git commit` (or
-     `git push`) on its own without asking each time? Default answer if the user is unsure: **no**
-     — that's also the safe default this file ships with before anyone answers at all. If yes, ask
-     whether there's a scope note worth recording (e.g. "only on feature branches", "only after
-     tests pass").
+   - **Git permissions** — how far may kerrigan take finished, checked work on its own:
+     `commit` (local commits on its own branches; the default), `push`, `pr` (open a pull
+     request), `merge` (merge the PR once checks are green), or `none`? Say that the user can
+     also grant more for a single job just by saying so in the request ("запушь и смержи"),
+     without changing this (`reference/commit-policy.md`). Record a scope note if they give one.
    - **Workflow** — plain (work on what's asked, no backlog upkeep; default) or kanban
      (`BACKLOG.md` as the task pool)? And should the slice map be kept up automatically
      (`slices: on`) or only on demand (`off`, default)? See `reference/modes.md`.
@@ -38,8 +38,8 @@ hasn't touched yet.
    - **Role catalog** — any folder(s) of extra roles to include (`roles_path`,
      `reference/role-catalog.md`)? Empty if none.
    - **Unattended runs** — will kerrigan run with nobody watching (`claude -p`,
-     `scripts/kerrigan-loop.sh`)? If yes: `commits_allowed: branch` (so work survives between
-     sessions), a `run_budget_tokens` (required by the loop), `setup_command` for fresh worktrees
+     `scripts/kerrigan-loop.sh`)? If yes: `git_permissions: commit` or higher (so work survives
+     between sessions), a `run_budget_tokens` (required by the loop), `setup_command` for fresh worktrees
      (e.g. `npm ci`), and leave `autonomy: attended`: the loop sets `KERRIGAN_AUTONOMY=unattended`
      itself (`reference/autonomy.md`).
    - **Standards** — is there a shared standards repo checked out locally (e.g.
@@ -50,11 +50,12 @@ hasn't touched yet.
    `ROLE_MATRIX.yaml` — machine-checked, not a human-curated doc):
    ```yaml
    # kerrigan project config — written by /kerrigan:config.
-   # commits_allowed MUST be true, explicitly, before any skill or dispatched agent runs `git commit`.
+   # git_permissions: how far kerrigan delivers on its own; a request can grant more for one run.
    task_source: internal_backlog   # internal_backlog | external_tracker | none
    external_tracker_name: ""       # set when task_source is external_tracker
    backlog_mirror: true            # keep BACKLOG.md as a local mirror even when task_source is external_tracker
-   commits_allowed: false          # true | branch | false — true/branch only on the user's explicit say-so (reference/commit-policy.md)
+   git_permissions: commit         # none | commit | push | pr | merge (reference/commit-policy.md)
+   merge_method: squash            # squash | merge | rebase
    commits_note: ""                # optional scope note
    standards_path: ""              # local checkout of the shared standards repo, if any
    workflow: plain                 # plain | kanban
@@ -69,7 +70,7 @@ hasn't touched yet.
    setup_command: ""               # run once per fresh worktree before its check, e.g. npm ci
    ```
 
-4. Report tersely: what got set, and — if `commits_allowed: true` — restate the scope note back so
-   the user can catch a mistake now rather than after an agent commits something.
+4. Report tersely: what got set, and — if `git_permissions` is `push` or higher — restate it and
+   the scope note back so the user can catch a mistake now rather than after a push.
 
 See `${CLAUDE_PLUGIN_ROOT}/reference/commit-policy.md` for how every other command consumes this.

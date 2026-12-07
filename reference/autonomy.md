@@ -1,8 +1,10 @@
 # Unattended mode
 
-`autonomy: unattended` (in `KERRIGAN_CONFIG.yaml`, or `KERRIGAN_AUTONOMY=unattended` in the
-environment, which wins) is for runs with nobody at the keyboard: `claude -p`, a cron job, or
-`scripts/kerrigan-loop.sh`. `kerrigan-init-check.sh` prints `autonomy: <mode>`; default `attended`
+The normal way to use kerrigan is a regular Claude Code session: the user writes what they want
+and `/kerrigan:go` takes it to done in that session, asking at most once at the start. This file
+is for the other case: `autonomy: unattended` (in `KERRIGAN_CONFIG.yaml`, or
+`KERRIGAN_AUTONOMY=unattended` in the environment, which wins) is for runs with nobody at the
+keyboard: `claude -p`, a cron job, or `scripts/kerrigan-loop.sh`. `kerrigan-init-check.sh` prints `autonomy: <mode>`; default `attended`
 keeps every question as written in the skills.
 
 ## The one rule
@@ -20,8 +22,7 @@ task.
 | `decompose` returns a questionnaire | Journal `blocked`, `business_decision`, with the questions. |
 | Spec first: human approves the spec | The agent writes the spec and stops. Journal `blocked`, `spec_approval`, with the spec path. Code waits for the next attended run. |
 | `[OPERATOR]` item, AI-4 action (infra, DB wipe, external system) | Journal `blocked`, `operator`. Never attempt it. |
-| Commit | As `commits_allowed` says. `branch` is the setting for loops: commit on the agent's own branch only. |
-| Push, merge, rebase, PR | Never. The result of a run is branches plus the journal; a human merges. |
+| Commit, push, PR, merge | As `git_permissions` (config) allows, through `kerrigan-ship.sh`: nobody is there to grant more. |
 | `spawn` / `divide` / `metamorphose` / `regroup` / `evolve` / `config` / `mcp` / `init` | Do not run them unattended. A missing role: use the closest existing one and note it. |
 
 ## How an unattended run works
