@@ -2,7 +2,8 @@
   "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
   "name": "kerrigan",
   "owner": {
-    "name": "deadinsidebabkasupsidedown"
+    "name": "deadinsidebabkasupsidedown",
+    "email": "ababichevmain@gmail.com"
   },
   "metadata": {
     "description": "Kerrigan: plain-language requests taken to done by a swarm of haiku/sonnet agents, with checks and git delivery as far as you allow."
