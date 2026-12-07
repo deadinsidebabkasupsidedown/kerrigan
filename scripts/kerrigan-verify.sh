@@ -14,6 +14,7 @@ set -uo pipefail
 #   `npm test` / `go test ./...` / `composer test` / `flutter test` by marker.
 # The check is killed after KERRIGAN_VERIFY_TIMEOUT seconds (default 900) and
 # reported FAILED(124), so a hung test run cannot stall an unattended loop.
+# setup_command from KERRIGAN_CONFIG.yaml runs once per directory first.
 
 dir="${1:?usage: kerrigan-verify.sh <dir> [\"<check command>\"] [\"<task label>\"]}"
 cmd="${2:-}"
@@ -33,6 +34,22 @@ if [[ -z "$cmd" ]]; then
 fi
 
 log="$KERRIGAN_STATE/VERIFY_LOG.md"
+
+# setup_command (config): run once per directory before its first check, so a
+# fresh worktree without installed dependencies does not fail the gate.
+setup="$("$here/kerrigan-config-check.sh" setup_command 2>/dev/null || true)"
+if [[ -n "$setup" && "$setup" != "unset" ]]; then
+  mark="$KERRIGAN_STATE/setup-done/$(printf '%s' "$dir|$setup" | cksum | cut -d' ' -f1)"
+  if [[ ! -f "$mark" ]]; then
+    if ! sout="$("$here/kerrigan-bash-compress.sh" --max-lines 30 -- bash -c "$setup" 2>&1)"; then
+      echo "FAILED — setup \`$setup\` failed in $dir"
+      echo "$sout"
+      echo "$(date '+%Y-%m-%d %H:%M') | FAILED(setup) | $dir | $setup | $label" >> "$log"
+      exit 1
+    fi
+    mkdir -p "$(dirname "$mark")" && touch "$mark"
+  fi
+fi
 ts="$(date '+%Y-%m-%d %H:%M')"
 
 if [[ -z "$cmd" ]]; then

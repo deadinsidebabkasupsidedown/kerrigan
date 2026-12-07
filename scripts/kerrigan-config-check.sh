@@ -5,7 +5,7 @@ set -euo pipefail
 # that assumes a backlog source, checks this first (see reference/commit-policy.md). Missing
 # config is always the safe default (never commit, unknown task source), never an error.
 #
-# Usage: kerrigan-config-check.sh <state_dir|commits_allowed|task_source|external_tracker_name|backlog_mirror|commits_note|standards_path|workflow|slices|worker_models|orchestrator_model|roles_path|port_registry|run_budget_tokens>
+# Usage: kerrigan-config-check.sh <state_dir|commits_allowed|task_source|external_tracker_name|backlog_mirror|commits_note|standards_path|workflow|slices|worker_models|orchestrator_model|roles_path|port_registry|run_budget_tokens|autonomy|max_parallel|max_waves|setup_command>
 
 . "$(dirname "$0")/_root.sh"
 config="$KERRIGAN_STATE/KERRIGAN_CONFIG.yaml"
@@ -13,6 +13,14 @@ field="${1:?usage: kerrigan-config-check.sh <field>}"
 
 # Where kerrigan's state files live (see _root.sh) — not a config field.
 if [[ "$field" == "state_dir" ]]; then echo "$KERRIGAN_STATE"; exit 0; fi
+# KERRIGAN_<FIELD> in the environment wins (KERRIGAN_AUTONOMY, KERRIGAN_RUN_BUDGET_TOKENS,
+# KERRIGAN_MAX_PARALLEL, ...), so a loop driver can run unattended without changing the
+# project's config for interactive sessions. Not for commits_allowed: that one stays a
+# decision written down in the config (reference/commit-policy.md).
+if [[ "$field" != "commits_allowed" ]]; then
+  env_name="KERRIGAN_$(tr '[:lower:]' '[:upper:]' <<<"$field")"
+  if [[ -n "${!env_name:-}" ]]; then echo "${!env_name}"; exit 0; fi
+fi
 
 # Defaults for optional fields, used when the config or the field is missing.
 default_for() {
@@ -24,6 +32,10 @@ default_for() {
     roles_path) echo "" ;;
     port_registry) echo "docs/port/registry.yaml" ;;
     run_budget_tokens) echo "0" ;;   # runaway guard per orchestrate/delegate run; 0 = off
+    autonomy) echo "attended" ;;     # attended | unattended — see reference/autonomy.md
+    max_parallel) echo "4" ;;        # agents per wave
+    max_waves) echo "3" ;;           # waves per session
+    setup_command) echo "" ;;        # run once per fresh worktree before its check
     *) return 1 ;;
   esac
 }

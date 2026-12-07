@@ -4,7 +4,7 @@ user-invocable: true
 argument-hint: "<task>"
 ---
 
-**Language & standards.** Reply in the user's language; prompts, agent hand-offs and state files in English (`${CLAUDE_PLUGIN_ROOT}/reference/language.md`). Follow the project's standards where they exist (`${CLAUDE_PLUGIN_ROOT}/reference/standards.md`). Workers run on `haiku`/`sonnet` with `model:` set explicitly (`${CLAUDE_PLUGIN_ROOT}/reference/model-tiers.md`). End every report with the short critical review from `${CLAUDE_PLUGIN_ROOT}/reference/after-task.md`. Kerrigan's own state files (`PROJECT_MAP.yaml`, `KERRIGAN_CONFIG.yaml`, `BACKLOG.md`, logs) live in the `state:` folder `kerrigan-init-check.sh` prints (or `kerrigan-config-check.sh state_dir`), never in the project root.
+**Rules.** Read `${CLAUDE_PLUGIN_ROOT}/reference/rules.md` once per session and follow it: the user's language outside, English inside, the project's standards, an explicit worker `model:`, the state folder, unattended mode (never ask), and the after-task review.
 
 Hands off **one** task end to end: figures out the cheapest good route to do it, files it in
 `BACKLOG.md`, executes via that route, and logs it in one line. Unlike `/kerrigan:orchestrate`,
@@ -14,9 +14,13 @@ doing anything `[OPERATOR]`.
 **Init gate.** Run `${CLAUDE_PLUGIN_ROOT}/scripts/kerrigan-init-check.sh` first — no model call. If
 it reports `NOT_INITIALIZED`, stop here and ask the user whether to run `/kerrigan:init` now
 (recommended) or proceed without it just this once; only continue once they've answered. See
-`${CLAUDE_PLUGIN_ROOT}/reference/init-gate.md`.
+`${CLAUDE_PLUGIN_ROOT}/reference/init-gate.md`. Under `autonomy: unattended` never ask: follow
+`${CLAUDE_PLUGIN_ROOT}/reference/autonomy.md` (vague task, `[OPERATOR]`, spec approval → journal it
+`blocked` and stop; last line `KERRIGAN_DONE` / `KERRIGAN_BLOCKED: <why>`).
 
-1. **Capture the task.** Note the start time (`date -u +%Y-%m-%dT%H:%M:%SZ`). Free text after
+1. **Capture the task.** `kerrigan-run.sh start "<task>"` (or `resume`, if a run is open) and use
+   the `since` it prints as the start time; `kerrigan-run.sh add <id> "<task>"`, then `set` it
+   `dispatched`/`done`/`failed`/`blocked` as the steps below go. Free text after
    `delegate` is the task. If empty and `workflow` is `kanban` (`reference/modes.md`), take the first
    `[AGENT]`-tagged item in `BACKLOG.md`'s `NOW` section (run `/kerrigan:audit` first if items
    aren't tagged yet). If `NOW` has no `[AGENT]` item, say so and stop.

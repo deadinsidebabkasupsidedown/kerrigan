@@ -1,5 +1,36 @@
 # Changelog
 
+## 1.8.0 — 2026-12-07
+
+Ready for unattended agent loops.
+
+- **Unattended mode** (`reference/autonomy.md`): `autonomy: unattended` or
+  `KERRIGAN_AUTONOMY=unattended`. Never asks; every question in the skills has a written
+  replacement (blocked with a reason, all runnable items instead of a pick list, spec approval
+  and operator steps wait, never push or merge). Sessions end with `KERRIGAN_DONE` /
+  `KERRIGAN_CONTINUE` / `KERRIGAN_BLOCKED: <why>`.
+- **Run journal** (`scripts/kerrigan-run.sh`): start, add, set, status, resume, end; locked JSON
+  per run in `<state>/runs/`. `orchestrate` and `delegate` journal every task and resume an open run.
+- **Loop driver** (`scripts/kerrigan-loop.sh`): headless sessions back to back with a required
+  token budget, `STOP` file, no-progress and error stops, per-session timeout, logs per loop.
+- **Retry in place:** a failed task is re-dispatched on the next tier in its own worktree, so the
+  first attempt's work is kept.
+- `kerrigan-verify.sh` runs `setup_command` once per worktree before its first check.
+- `commits_allowed: branch`: commit only on the agent's own branch (the loop setting).
+- New config fields `max_parallel` (4), `max_waves` (3), `setup_command`; `KERRIGAN_<FIELD>`
+  environment overrides (not for `commits_allowed`).
+- `kerrigan-port.sh ready N --claim <owner>` and `set` take a lock, so parallel runs never take
+  the same module; ids with dots are matched literally.
+- `kerrigan-roles.sh install <name>` turns a catalog role into a real agent type, so its `tools:`
+  and `model:` are enforced, not just requested.
+- **Fewer tokens per command:** the four standing references in every skill header became one
+  `reference/rules.md` (~580 tokens instead of ~2 150); `backlog`/`savings` load none.
+  `compat`'s description is ~40 tokens instead of ~140.
+- A state folder inside the project (`.claude/kerrigan/`) ignores itself in git.
+- Fixed `kerrigan-init.sh` calling `kerrigan-config-check.sh` by a relative path after changing
+  folder.
+
+
 ## 1.7.1 — 2026-12-07
 
 Fixes from the autonomy/cost audit.

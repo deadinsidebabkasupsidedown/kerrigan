@@ -122,6 +122,31 @@ touch BACKLOG.md DELEGATE_LOG.md RESEARCH_LOG.md
 - **After every task** kerrigan ends with a short critical review of what could be cheaper or
   faster, the request included (`reference/after-task.md`).
 
+## Autonomous runs
+
+Kerrigan can run with nobody at the keyboard (`reference/autonomy.md`):
+
+```bash
+# once, attended: /kerrigan:init and /kerrigan:config (commits_allowed: branch, run_budget_tokens)
+.claude/skills/kerrigan/scripts/kerrigan-loop.sh --budget 3000000 --sessions 10 -- \
+  --permission-mode acceptEdits --allowedTools "Bash(.claude/skills/kerrigan/scripts/*) Bash(make check) Bash(git status) Bash(git diff *) Bash(git add *) Bash(git commit *) Read Edit Write Grep Glob Agent"
+```
+
+- Each session runs `claude -p` with `KERRIGAN_AUTONOMY=unattended`: no questions; what needs a
+  human (vague task, business decision, spec approval, operator step) is journaled `blocked`,
+  the rest is done, checked and committed to the agent's own branch. Never pushed or merged.
+- **Run journal** (`kerrigan-run.sh`): every task's status, tier, attempts, worktree, branch and
+  verdict, in `<state>/runs/`. A new session resumes the open run; a failed task is retried once
+  on the next tier in its own worktree.
+- **Stops** on done, blocked, the token budget, a `STOP` file in the state folder, two sessions
+  without a newly done task, two failed sessions, or the session limit. Logs and a summary go to
+  `<state>/loop/<start>/`.
+- **Limits:** `max_parallel` agents per wave, `max_waves` per session, `run_budget_tokens`,
+  `KERRIGAN_VERIFY_TIMEOUT` per check, `setup_command` before the first check in a fresh worktree.
+  Any config field can be overridden for one run as `KERRIGAN_<FIELD>` (not `commits_allowed`).
+- Pick the permissions yourself: `--allowedTools` is the safe default; the loop never adds
+  `--dangerously-skip-permissions`.
+
 ## Command namespacing
 
 Every skill a Claude Code plugin ships is namespaced `plugin-name:skill-name`, to prevent name

@@ -26,3 +26,7 @@ if [[ -z "${KERRIGAN_STATE:-}" ]]; then
   fi
 fi
 mkdir -p "$KERRIGAN_STATE" 2>/dev/null || true
+# A state folder inside the project ignores itself, so it never lands in the project's git.
+if [[ "$KERRIGAN_STATE" != "$KERRIGAN_HOME" && ! -e "$KERRIGAN_STATE/.gitignore" ]]; then
+  printf '*\n' > "$KERRIGAN_STATE/.gitignore" 2>/dev/null || true
+fi

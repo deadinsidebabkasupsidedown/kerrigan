@@ -109,7 +109,7 @@ else
 fi
 
 echo "## standards source"
-std="$("$(dirname "$0")/kerrigan-config-check.sh" standards_path)"
+std="$("$KERRIGAN_HOME/scripts/kerrigan-config-check.sh" standards_path)"
 echo "standards_path: $std"
 
 echo

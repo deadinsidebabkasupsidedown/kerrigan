@@ -12,6 +12,9 @@ set -euo pipefail
 #   kerrigan-roles.sh index                 rebuild ROLES_INDEX.tsv (auto-run by match when stale)
 #   kerrigan-roles.sh match "<task>" [N]    top N candidates (default 12)
 #   kerrigan-roles.sh show <name>           print one role's file path
+#   kerrigan-roles.sh install <name>        copy a catalog role into .claude/agents/ so it runs
+#                                           as a real agent type (its tools: enforced) from the
+#                                           next session on
 #   kerrigan-roles.sh count                 roles per source folder
 #
 # Sources, all scanned: roles_path from KERRIGAN_CONFIG.yaml (any number of
@@ -75,6 +78,17 @@ elif cmd == "count":
 elif cmd == "show":
     for r in load():
         if r[0] == args[0]: print(r[5]); break
+    else: sys.exit(f"no role named {args[0]}")
+elif cmd == "install":
+    import shutil
+    for r in load():
+        if r[0] == args[0]:
+            dst = os.path.join(".claude", "agents", r[0] + ".md")
+            if os.path.abspath(r[5]) == os.path.abspath(dst) or os.path.exists(dst):
+                print(f"{dst} already exists"); break
+            os.makedirs(os.path.dirname(dst), exist_ok=True); shutil.copyfile(r[5], dst)
+            print(f"installed {dst}: subagent_type {r[0]} from the next session, with its own model and tools")
+            break
     else: sys.exit(f"no role named {args[0]}")
 elif cmd == "match":
     q = toks(args[0] if args else ""); n = int(args[1]) if len(args) > 1 else 12

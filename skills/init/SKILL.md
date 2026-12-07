@@ -13,6 +13,8 @@ Every other command in this plugin (except `config` and `compat`) now gates on `
 see `${CLAUDE_PLUGIN_ROOT}/reference/init-gate.md` — so this is the thing that should run first on
 a project that's never used this plugin before, not just a nice-to-have.
 
+**Rules.** Read `${CLAUDE_PLUGIN_ROOT}/reference/rules.md` once per session and follow it. `init` needs a human: under `autonomy: unattended` (`KERRIGAN_AUTONOMY`) print `KERRIGAN_BLOCKED: init needs a human` and stop.
+
 Language: reply in the user's language, work in English (`${CLAUDE_PLUGIN_ROOT}/reference/language.md`). Synthesis runs on `haiku` (`reference/model-tiers.md`); end the report with the review from `${CLAUDE_PLUGIN_ROOT}/reference/after-task.md`.
 
 1. **Scan mechanically, no model call.** Run `${CLAUDE_PLUGIN_ROOT}/scripts/kerrigan-init.sh`. It
