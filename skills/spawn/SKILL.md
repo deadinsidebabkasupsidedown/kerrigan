@@ -4,7 +4,7 @@ user-invocable: true
 argument-hint: "<description>"
 ---
 
-**Language & standards.** Reply in the user's language; prompts, agent hand-offs and state files in English (`${CLAUDE_PLUGIN_ROOT}/reference/language.md`). Follow the project's standards where they exist (`${CLAUDE_PLUGIN_ROOT}/reference/standards.md`).
+**Language & standards.** Reply in the user's language; prompts, agent hand-offs and state files in English (`${CLAUDE_PLUGIN_ROOT}/reference/language.md`). Follow the project's standards where they exist (`${CLAUDE_PLUGIN_ROOT}/reference/standards.md`). Workers run on `haiku`/`sonnet` with `model:` set explicitly (`${CLAUDE_PLUGIN_ROOT}/reference/model-tiers.md`). End every report with the short critical review from `${CLAUDE_PLUGIN_ROOT}/reference/after-task.md`.
 
 Adds a new, clearly-scoped agent to the roster from a free-text description — the standing way to
 grow the team without hand-editing agent files from scratch each time.
@@ -39,8 +39,8 @@ it reports `NOT_INITIALIZED`, stop here and ask the user whether to run `/kerrig
    grant less and note in your report that the user may want to widen it.
 
 3. **Infer the model tier**: `sonnet` is the default (four of the five base roles use it).
-   `opus` only for roles described as needing deep, open-ended reasoning across unclear
-   architecture (the `dev-rnd` precedent). `haiku` only for roles explicitly described as
+   Workers do not get `opus` (`${CLAUDE_PLUGIN_ROOT}/reference/model-tiers.md`): deep open-ended
+   reasoning stays with the orchestrator in the main thread. `haiku` only for roles explicitly described as
    narrow, mechanical, high-volume, or cost-sensitive — this is also the tier `/kerrigan:divide`'s
    fission graph reaches for, so a spawned role that's clearly a *narrow specialist* rather than a
    generalist is a candidate for `haiku` from the start.
@@ -56,6 +56,13 @@ it reports `NOT_INITIALIZED`, stop here and ask the user whether to run `/kerrig
    description line, a blank line, then the body. YAML frontmatter quoting/indentation is a
    mechanical concern — the script gets it right every time instead of spending output tokens
    re-deriving correct formatting per spawn.
+
+4b. **Where it goes.** If `.claude/agents/` already has 20 or more roles, or `roles_path` is set,
+   write the role to the catalog instead (`${CLAUDE_PLUGIN_ROOT}/reference/role-catalog.md`):
+   `KERRIGAN_SPAWN_DIR=<catalog folder> kerrigan-spawn.sh ...`, and add 3-6 lowercase `tags`
+   (domain, stack, action) to the description line's frontmatter via `KERRIGAN_SPAWN_TAGS`. Model
+   tier for a spawned worker is `haiku` or `sonnet` only (`reference/model-tiers.md`); `opus` only
+   if the user asks.
 
 5. **Register it** so routing actually finds it: add one line to `ROLE_MATRIX.yaml` (create the
    file with just this entry if `helicopter` hasn't run yet) recording the name, one-line

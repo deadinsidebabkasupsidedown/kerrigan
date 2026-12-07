@@ -16,7 +16,8 @@ set -euo pipefail
 # staleness check to maintain.
 #
 # Usage: kerrigan-skeleton.sh <file-or-dir> [symbol-filter]
-#   file-or-dir    a single source file, or a directory (scanned non-recursively)
+#   file-or-dir    a single source file, or a directory (non-recursive unless
+#                  KERRIGAN_SKELETON_DEPTH=N is set)
 #   symbol-filter  optional substring — only lines whose symbol name matches print
 #
 # Typical flow: run this on the file/dir a task needs, spot the symbol and its
@@ -26,13 +27,16 @@ set -euo pipefail
 target="${1:?usage: kerrigan-skeleton.sh <file-or-dir> [symbol-filter]}"
 filter="${2:-}"
 
-src_ext='rs|ts|tsx|js|jsx|mjs|cjs|py|go|rb|java|kt|swift|c|cc|cpp|h|hpp|cs|php|vue|svelte'
+src_ext='rs|ts|tsx|js|jsx|mjs|cjs|py|go|rb|java|kt|swift|c|cc|cpp|h|hpp|cs|php|vue|svelte|dart'
 
 collect_files() {
   if [[ -f "$target" ]]; then
     echo "$target"
   elif [[ -d "$target" ]]; then
-    find "$target" -maxdepth 1 -type f 2>/dev/null | grep -E "\.($src_ext)\$" || true
+    # KERRIGAN_SKELETON_DEPTH=N scans N levels down (default 1, the "key directory" convention).
+    find "$target" -maxdepth "${KERRIGAN_SKELETON_DEPTH:-1}" -type f \
+      -not -path '*/node_modules/*' -not -path '*/vendor/*' -not -path '*/.git/*' 2>/dev/null \
+      | grep -E "\.($src_ext)\$" || true
   else
     echo "kerrigan-skeleton: no such file or directory: $target" >&2
     exit 1

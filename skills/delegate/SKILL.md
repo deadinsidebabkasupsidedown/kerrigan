@@ -4,7 +4,7 @@ user-invocable: true
 argument-hint: "<task>"
 ---
 
-**Language & standards.** Reply in the user's language; prompts, agent hand-offs and state files in English (`${CLAUDE_PLUGIN_ROOT}/reference/language.md`). Follow the project's standards where they exist (`${CLAUDE_PLUGIN_ROOT}/reference/standards.md`).
+**Language & standards.** Reply in the user's language; prompts, agent hand-offs and state files in English (`${CLAUDE_PLUGIN_ROOT}/reference/language.md`). Follow the project's standards where they exist (`${CLAUDE_PLUGIN_ROOT}/reference/standards.md`). Workers run on `haiku`/`sonnet` with `model:` set explicitly (`${CLAUDE_PLUGIN_ROOT}/reference/model-tiers.md`). End every report with the short critical review from `${CLAUDE_PLUGIN_ROOT}/reference/after-task.md`.
 
 Hands off **one** task end to end: figures out the cheapest good route to do it, files it in
 `BACKLOG.md`, executes via that route, and logs it in one line. Unlike `/kerrigan:orchestrate`,
@@ -16,7 +16,8 @@ it reports `NOT_INITIALIZED`, stop here and ask the user whether to run `/kerrig
 (recommended) or proceed without it just this once; only continue once they've answered. See
 `${CLAUDE_PLUGIN_ROOT}/reference/init-gate.md`.
 
-1. **Capture the task.** Free text after `delegate` is the task. If empty, take the first
+1. **Capture the task.** Note the start time (`date -u +%Y-%m-%dT%H:%M:%SZ`). Free text after
+   `delegate` is the task. If empty and `workflow` is `kanban` (`reference/modes.md`), take the first
    `[AGENT]`-tagged item in `BACKLOG.md`'s `NOW` section (run `/kerrigan:audit` first if items
    aren't tagged yet). If `NOW` has no `[AGENT]` item, say so and stop.
 
@@ -32,7 +33,8 @@ it reports `NOT_INITIALIZED`, stop here and ask the user whether to run `/kerrig
    (larger) context matching skills/agents by hand. Dispatch an `Agent` call with `model: "haiku"`
    (foreground, junior instance, you supervise its output) carrying: the task text (in English), the list of
    available skills (including the project's own skills from `PROJECT_MAP.yaml`), and the list of available agent types (the full current `.claude/agents/*.md`
-   roster, not just the base five). Ask it to recommend exactly one route — an existing skill
+   roster, not just the base five; with a role catalog, the `kerrigan-roles.sh match` shortlist
+   instead, `reference/role-catalog.md`). Ask it to recommend exactly one route — an existing skill
    (e.g. `impeccable` for UI work), a specific agent role, or, if neither obviously fits, a
    `WebSearch` query to find the standard/efficient approach first — plus one sentence why, under
    80 words. If it recommends a websearch, run that `WebSearch` yourself and fold the result into
@@ -44,15 +46,18 @@ it reports `NOT_INITIALIZED`, stop here and ask the user whether to run `/kerrig
    about the project (e.g. never route anything toward payments/escrow — permanent non-goal, see
    `BACKLOG.md`'s `DEFERRED` bucket). Overrule it if wrong; note the override when you log (step 7).
 
-5. **File it in the backlog.** Add one line to `BACKLOG.md`'s `NOW` section, tagged `[AGENT]` or
+5. **File it in the backlog (kanban mode only; skip in `plain`).** Add one line to `BACKLOG.md`'s `NOW` section, tagged `[AGENT]` or
    `[OPERATOR]` per `audit`'s criteria, with the chosen route noted in parentheses (e.g. "(via
    impeccable)"). If it turns out `[OPERATOR]`-only, stop here and surface it to the user instead
    of executing — delegate never makes a call that isn't yours to make.
 
 6. **Execute via the confirmed route.**
    - Route is an existing skill → invoke it directly (`Skill` tool) with the task as its argument.
-   - Route is an agent role → dispatch it (`Agent` tool, normal model tier — the junior/haiku
-     instance was only for routing, not for doing the work). Use `isolation: "worktree"` for
+   - Route is an agent role → dispatch it (`Agent` tool, explicit `model:`: the role's tier,
+     `haiku` or `sonnet`, per `${CLAUDE_PLUGIN_ROOT}/reference/model-tiers.md`; never inherit the
+     main thread's model). When it finishes, run the done gate:
+     `${CLAUDE_PLUGIN_ROOT}/scripts/kerrigan-verify.sh <worktree> "<check command>" "<task>"`. Only
+     `VERIFIED` is done; `FAILED` gets one re-dispatch on the next tier up. Use `isolation: "worktree"` for
      code-writing roles so an unattended change stays reversible; skip isolation for roles that
      need the live dev server (e.g. `ux-designer` iterating in a browser) or that only produce a
      standalone doc (e.g. a research-only role writing to `docs/`, nothing tracked at risk). Before
@@ -66,12 +71,13 @@ it reports `NOT_INITIALIZED`, stop here and ask the user whether to run `/kerrig
 
 7. **Log — one line, nothing else, via script.** Call
    `${CLAUDE_PLUGIN_ROOT}/scripts/kerrigan-log.sh delegate "<task, ≤10 words>" "<route used>"
-   "<duration>" "<tokens>"` — the script owns the timestamp and separator formatting, so this step
+   "<duration>" "<tokens>"`, with `<tokens>` taken from
+   `kerrigan-usage.sh --since <start> --log "<task>"` (real usage from the transcripts) — the script owns the timestamp and separator formatting, so this step
    is a mechanical call, not a model-authored line. No prose recap, no reasoning dump — this is a
    cost ledger, not a report. Token figures are best-effort: no tool in this environment exposes
    exact per-agent usage, so pass a figure only if an agent actually self-reports one, otherwise
    pass `n/a` — never invent a number. Duration is real: note the wall-clock time between step 3
    starting and step 6 finishing.
 
-8. **Close the loop.** Once execution finishes (or a branch is ready for review), update/remove
+8. **Close the loop (kanban mode only).** Once execution finishes (or a branch is ready for review), update/remove
    the `BACKLOG.md` line — don't leave a stale entry claiming something is still `NOW`.

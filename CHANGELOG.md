@@ -1,5 +1,29 @@
 # Changelog
 
+## 1.7.0 — 2026-12-07
+
+- **Done = checked.** `scripts/kerrigan-verify.sh <dir> [cmd]` runs the project's check (`make
+  check`, or npm/go/composer/flutter tests by marker) and prints VERIFIED / FAILED / UNVERIFIED.
+  `orchestrate` and `delegate` count only VERIFIED as done.
+- **Real token metering.** `scripts/kerrigan-usage.sh [--since] [--log]` sums API-reported usage
+  per model and per subagent from Claude Code's own transcripts. `orchestrate`/`delegate` log
+  every task's real cost to `TASK_USAGE.md`.
+- **Model tiers** (`reference/model-tiers.md`): workers on `haiku`/`sonnet` with `model:` always
+  explicit, the main thread orchestrates, one escalation step on failure, `regroup` adjusts tiers
+  from real usage. `spawn` no longer gives workers `opus`.
+- **Role catalog for 1000+ roles** (`reference/role-catalog.md`, `scripts/kerrigan-roles.sh`):
+  roles live outside `.claude/agents/`, a BM25 match picks a shortlist in ~0.1 s, one `haiku`
+  call picks the role, which runs as a general-purpose agent with its own prompt and model.
+- **Port** (`/kerrigan:port`, `scripts/kerrigan-port.sh`): port registry (module → target,
+  status, deps, parity test), parity test before code, a module is done only when parity is green.
+- **Plain or kanban** (`reference/modes.md`): `workflow: plain` is the new default (no
+  `BACKLOG.md` upkeep); `slices: off` by default (slice map only on demand).
+- **After-task review** (`reference/after-task.md`): every report ends with a short critical
+  review of the request, context, model choice, time and repeats.
+- **Code index** (`reference/code-index.md`): use a tree-sitter MCP server on large repos; lookup
+  order index → skeleton → search → slices. `kerrigan-skeleton.sh` takes
+  `KERRIGAN_SKELETON_DEPTH` and understands Dart.
+
 ## 1.6.0 — 2026-12-07
 
 - **Workspace mode.** Kerrigan can sit one directory above several projects. `kerrigan-init.sh`

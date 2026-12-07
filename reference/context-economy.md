@@ -3,7 +3,10 @@
 Standing operating rules — every skill in this plugin, and any plain coding task in a project this
 plugin is installed in, follows these:
 
-- **Orient from slices first, escalate to full reads only when a slice can't answer the
+- **Lookup order on a big repo:** code index MCP if configured, then skeleton, then compressed
+  search, then slices (`reference/code-index.md`). Slices are optional (`reference/modes.md`):
+  with `slices: off`, use them only if they already exist.
+- **Orient from slices first (when slices are on), escalate to full reads only when a slice can't answer the
   question.** Before exploring a directory cold, run `${CLAUDE_PLUGIN_ROOT}/scripts/kerrigan-slice-get.sh
   <path>` directly via `Bash` — no need to invoke `/kerrigan:slice` for that, it's a standalone
   script with no model cost of its own. It prints `SUMMARY.md` plus every `*.slice.md` from the

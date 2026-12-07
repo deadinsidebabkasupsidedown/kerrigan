@@ -18,3 +18,7 @@ KERRIGAN_CONFIG.yaml
 
 # routinize's generated per-project automation scripts — not this skill's own code.
 scripts/local/
+VERIFY_LOG.md
+TASK_USAGE.md
+roles/
+ROLES_INDEX.tsv

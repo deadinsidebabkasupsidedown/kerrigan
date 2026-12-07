@@ -4,7 +4,7 @@ user-invocable: true
 argument-hint: ""
 ---
 
-**Language & standards.** Reply in the user's language; prompts, agent hand-offs and state files in English (`${CLAUDE_PLUGIN_ROOT}/reference/language.md`). Follow the project's standards where they exist (`${CLAUDE_PLUGIN_ROOT}/reference/standards.md`).
+**Language & standards.** Reply in the user's language; prompts, agent hand-offs and state files in English (`${CLAUDE_PLUGIN_ROOT}/reference/language.md`). Follow the project's standards where they exist (`${CLAUDE_PLUGIN_ROOT}/reference/standards.md`). Workers run on `haiku`/`sonnet` with `model:` set explicitly (`${CLAUDE_PLUGIN_ROOT}/reference/model-tiers.md`). End every report with the short critical review from `${CLAUDE_PLUGIN_ROOT}/reference/after-task.md`.
 
 Writes `KERRIGAN_CONFIG.yaml` — the short, machine-checked policy file every other command in this
 plugin consults before assuming a task source or running `git commit`. Two questions, not a full
@@ -30,6 +30,13 @@ hasn't touched yet.
      — that's also the safe default this file ships with before anyone answers at all. If yes, ask
      whether there's a scope note worth recording (e.g. "only on feature branches", "only after
      tests pass").
+   - **Workflow** — plain (work on what's asked, no backlog upkeep; default) or kanban
+     (`BACKLOG.md` as the task pool)? And should the slice map be kept up automatically
+     (`slices: on`) or only on demand (`off`, default)? See `reference/modes.md`.
+   - **Workers' models** — default `haiku,sonnet`; the main thread orchestrates
+     (`reference/model-tiers.md`). Ask only if the user wants something else.
+   - **Role catalog** — any folder(s) of extra roles to include (`roles_path`,
+     `reference/role-catalog.md`)? Empty if none.
    - **Standards** — is there a shared standards repo checked out locally (e.g.
      `nls-kz/standards`)? Ask for its path; empty if none. Projects with their own
      `docs/standards/` copy use that copy first (`reference/standards.md`).
@@ -45,6 +52,11 @@ hasn't touched yet.
    commits_allowed: false          # true only on the user's explicit say-so — see reference/commit-policy.md
    commits_note: ""                # optional scope note
    standards_path: ""              # local checkout of the shared standards repo, if any
+   workflow: plain                 # plain | kanban
+   slices: off                     # on | off
+   worker_models: haiku,sonnet     # tiers dispatched workers may use
+   roles_path: ""                  # extra role catalog folders, colon-separated
+   port_registry: docs/port/registry.yaml
    ```
 
 4. Report tersely: what got set, and — if `commits_allowed: true` — restate the scope note back so
