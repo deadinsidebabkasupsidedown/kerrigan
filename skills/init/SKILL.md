@@ -13,7 +13,7 @@ Every other command in this plugin (except `config` and `compat`) now gates on `
 see `${CLAUDE_PLUGIN_ROOT}/reference/init-gate.md` — so this is the thing that should run first on
 a project that's never used this plugin before, not just a nice-to-have.
 
-Language: reply in the user's language, work in English (`${CLAUDE_PLUGIN_ROOT}/reference/language.md`).
+Language: reply in the user's language, work in English (`${CLAUDE_PLUGIN_ROOT}/reference/language.md`). Synthesis runs on `haiku` (`reference/model-tiers.md`); end the report with the review from `${CLAUDE_PLUGIN_ROOT}/reference/after-task.md`.
 
 1. **Scan mechanically, no model call.** Run `${CLAUDE_PLUGIN_ROOT}/scripts/kerrigan-init.sh`. It
    detects the mode itself: `single` (the root is one git project) or `workspace` (kerrigan sits
@@ -62,7 +62,12 @@ Language: reply in the user's language, work in English (`${CLAUDE_PLUGIN_ROOT}/
 6. **Offer to fill in missing config** per `${CLAUDE_PLUGIN_ROOT}/reference/workspace.md`
    ("Filling in missing config"): standards copy via `bin/sync`, `CLAUDE.md` from the template,
    `.claude/settings.json`. One list, one question, never overwrite, never invent values.
-7. If `${CLAUDE_PLUGIN_ROOT}/BACKLOG.md` doesn't exist yet, offer to scaffold it empty.
+7. **Plain or kanban start.** Ask once whether the user wants a plain start (kerrigan works on
+   what it's asked, no backlog) or a kanban start (`BACKLOG.md` as the task pool), and record it
+   via `/kerrigan:config` (`${CLAUDE_PLUGIN_ROOT}/reference/modes.md`). Only for kanban, offer to
+   scaffold `${CLAUDE_PLUGIN_ROOT}/BACKLOG.md` empty. Also record `code_index:` in the map (a code
+   index MCP server's name if one is configured in `.mcp.json`, else `none`); on a large repo with
+   none, suggest one (`${CLAUDE_PLUGIN_ROOT}/reference/code-index.md`).
 8. Report tersely, in the user's language: mode, projects mapped, agents created, config filled,
    what was asked, the path written.
 9. **Offer `/kerrigan:config` immediately after, if it hasn't run yet.** Check

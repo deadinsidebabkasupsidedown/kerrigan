@@ -4,7 +4,9 @@ user-invocable: true
 argument-hint: ""
 ---
 
-**Language & standards.** Reply in the user's language; prompts, agent hand-offs and state files in English (`${CLAUDE_PLUGIN_ROOT}/reference/language.md`). Follow the project's standards where they exist (`${CLAUDE_PLUGIN_ROOT}/reference/standards.md`).
+**Language & standards.** Reply in the user's language; prompts, agent hand-offs and state files in English (`${CLAUDE_PLUGIN_ROOT}/reference/language.md`). Follow the project's standards where they exist (`${CLAUDE_PLUGIN_ROOT}/reference/standards.md`). Workers run on `haiku`/`sonnet` with `model:` set explicitly (`${CLAUDE_PLUGIN_ROOT}/reference/model-tiers.md`). End every report with the short critical review from `${CLAUDE_PLUGIN_ROOT}/reference/after-task.md`.
+
+**Kanban only.** If `kerrigan-config-check.sh workflow` says `plain` (`${CLAUDE_PLUGIN_ROOT}/reference/modes.md`), say kanban is off and offer to turn it on via `/kerrigan:config`; stop unless the user says to go ahead.
 
 A general audit of `BACKLOG.md`: finds weak/strong points, fixes ordering, flags content gaps,
 and splits every item into agent-doable vs operator-only. Rewrites the file in place; the chat

@@ -4,7 +4,9 @@ user-invocable: true
 argument-hint: ""
 ---
 
-**Language & standards.** Reply in the user's language; prompts, agent hand-offs and state files in English (`${CLAUDE_PLUGIN_ROOT}/reference/language.md`). Follow the project's standards where they exist (`${CLAUDE_PLUGIN_ROOT}/reference/standards.md`).
+**Language & standards.** Reply in the user's language; prompts, agent hand-offs and state files in English (`${CLAUDE_PLUGIN_ROOT}/reference/language.md`). Follow the project's standards where they exist (`${CLAUDE_PLUGIN_ROOT}/reference/standards.md`). Workers run on `haiku`/`sonnet` with `model:` set explicitly (`${CLAUDE_PLUGIN_ROOT}/reference/model-tiers.md`). End every report with the short critical review from `${CLAUDE_PLUGIN_ROOT}/reference/after-task.md`.
+
+**Optional.** With `slices: off` (the default, `${CLAUDE_PLUGIN_ROOT}/reference/modes.md`) this runs only when the user asks for it directly; no other skill triggers it. On a very large codebase suggest a code index instead (`${CLAUDE_PLUGIN_ROOT}/reference/code-index.md`).
 
 Refreshes the project's standing architecture map: `SUMMARY.md` at the project root, and one
 `<dir>.slice.md` per key code directory. This is what lets any coding task — this plugin's own

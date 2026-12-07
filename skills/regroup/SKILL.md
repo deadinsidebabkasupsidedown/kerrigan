@@ -4,7 +4,9 @@ user-invocable: true
 argument-hint: ""
 ---
 
-**Language & standards.** Reply in the user's language; prompts, agent hand-offs and state files in English (`${CLAUDE_PLUGIN_ROOT}/reference/language.md`). Follow the project's standards where they exist (`${CLAUDE_PLUGIN_ROOT}/reference/standards.md`).
+**Language & standards.** Reply in the user's language; prompts, agent hand-offs and state files in English (`${CLAUDE_PLUGIN_ROOT}/reference/language.md`). Follow the project's standards where they exist (`${CLAUDE_PLUGIN_ROOT}/reference/standards.md`). Workers run on `haiku`/`sonnet` with `model:` set explicitly (`${CLAUDE_PLUGIN_ROOT}/reference/model-tiers.md`). End every report with the short critical review from `${CLAUDE_PLUGIN_ROOT}/reference/after-task.md`.
+
+**Kanban only.** If `kerrigan-config-check.sh workflow` says `plain` (`${CLAUDE_PLUGIN_ROOT}/reference/modes.md`), say kanban is off and offer to turn it on via `/kerrigan:config`; stop unless the user says to go ahead.
 
 Rebalances the agent-roster competency matrix against the latest `/kerrigan:helicopter` snapshot —
 catches roles that drifted out of sync with what the project actually needs right now.
@@ -38,6 +40,11 @@ it reports `NOT_INITIALIZED`, stop here and ask the user whether to run `/kerrig
     that determines whether the recommendation in step 3 is "run `/kerrigan:divide <role>`" (no
     entry yet) or "the split candidates are already written, ready to spawn from" (entry exists).
     Every other regroup run never touches this file at all.
+
+2b. **Tiers from real usage.** If `TASK_USAGE.md` and `DELEGATE_LOG.md` exist, list roles whose
+   tasks mostly escalated (`haiku->sonnet` in the route column) — raise their default tier — and
+   `sonnet` roles that always passed the done gate first time — candidates for `haiku`
+   (`${CLAUDE_PLUGIN_ROOT}/reference/model-tiers.md`). Flag, don't apply.
 
 3. **Apply what's safe to apply automatically; flag the rest.** Wording/scope-drift fixes to an
    existing `.claude/agents/*.md` description (the role still exists, its written brief just

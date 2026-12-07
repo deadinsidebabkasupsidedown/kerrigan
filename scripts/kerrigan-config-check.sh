@@ -5,13 +5,27 @@ set -euo pipefail
 # that assumes a backlog source, checks this first (see reference/commit-policy.md). Missing
 # config is always the safe default (never commit, unknown task source), never an error.
 #
-# Usage: kerrigan-config-check.sh <commits_allowed|task_source|external_tracker_name|backlog_mirror|commits_note|standards_path>
+# Usage: kerrigan-config-check.sh <commits_allowed|task_source|external_tracker_name|backlog_mirror|commits_note|standards_path|workflow|slices|worker_models|orchestrator_model|roles_path|port_registry>
 
 . "$(dirname "$0")/_root.sh"
 config="$KERRIGAN_HOME/KERRIGAN_CONFIG.yaml"
 field="${1:?usage: kerrigan-config-check.sh <field>}"
 
+# Defaults for optional fields, used when the config or the field is missing.
+default_for() {
+  case "$1" in
+    workflow) echo "plain" ;;          # plain | kanban — kanban turns on BACKLOG.md upkeep
+    slices) echo "off" ;;              # on | off — off: SUMMARY.md/*.slice.md only on demand
+    worker_models) echo "haiku,sonnet" ;;
+    orchestrator_model) echo "inherit" ;;
+    roles_path) echo "" ;;
+    port_registry) echo "docs/port/registry.yaml" ;;
+    *) return 1 ;;
+  esac
+}
+
 if [[ ! -f "$config" ]]; then
+  if default_for "$field" >/dev/null; then default_for "$field"; exit 0; fi
   case "$field" in
     commits_allowed) echo "false (no config yet — /kerrigan:config has not been run; default is never commit)" ;;
     task_source) echo "unknown (no config yet — /kerrigan:config has not been run)" ;;
@@ -21,4 +35,5 @@ if [[ ! -f "$config" ]]; then
 fi
 
 value="$(grep -E "^${field}:" "$config" | head -1 | cut -d: -f2- | sed 's/#.*//' | xargs || true)"
+if [[ -z "$value" ]] && default_for "$field" >/dev/null; then value="$(default_for "$field")"; fi
 echo "${value:-unset}"

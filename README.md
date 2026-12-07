@@ -114,6 +114,13 @@ touch BACKLOG.md DELEGATE_LOG.md RESEARCH_LOG.md
   every command and agent follows them. See `reference/standards.md`.
 - **Language.** Kerrigan answers in your language and works in English under the hood. See
   `reference/language.md`.
+- **Large projects.** Done means the project's check is green (`kerrigan-verify.sh`); real token
+  usage per task (`kerrigan-usage.sh`); workers on haiku/sonnet (`reference/model-tiers.md`); a
+  role catalog that scales to 1000+ roles (`reference/role-catalog.md`); `/kerrigan:port` with a
+  port registry; a code index over MCP (`reference/code-index.md`).
+- **Plain or kanban.** Backlog upkeep and the slice map are optional (`reference/modes.md`).
+- **After every task** kerrigan ends with a short critical review of what could be cheaper or
+  faster, the request included (`reference/after-task.md`).
 
 ## Command namespacing
 

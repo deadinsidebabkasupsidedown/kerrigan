@@ -30,7 +30,10 @@ if [[ ! "$name" =~ ^[a-z0-9]+(-[a-z0-9]+)*$ ]]; then
 fi
 
 . "$(dirname "$0")/_root.sh"
-out=".claude/agents/${name}.md"
+# KERRIGAN_SPAWN_DIR: write into a role catalog folder instead of .claude/agents
+# (reference/role-catalog.md). KERRIGAN_SPAWN_TAGS: "a, b, c" -> tags: [a, b, c].
+dir="${KERRIGAN_SPAWN_DIR:-.claude/agents}"
+out="$dir/${name}.md"
 
 if [[ -f "$out" ]]; then
   echo "error: $out already exists — this script never overwrites an existing role." >&2
@@ -46,11 +49,12 @@ fi
 description="$(head -n1 <<<"$content")"
 body="$(tail -n +3 <<<"$content")"
 
-mkdir -p .claude/agents
+mkdir -p "$dir"
 {
   echo "---"
   echo "name: $name"
   echo "description: $description"
+  [[ -n "${KERRIGAN_SPAWN_TAGS:-}" ]] && echo "tags: [${KERRIGAN_SPAWN_TAGS}]"
   echo "tools: $tools"
   echo "model: $model"
   echo "---"

@@ -4,7 +4,7 @@ user-invocable: true
 argument-hint: "[free-text description]"
 ---
 
-**Language & standards.** Reply in the user's language; prompts, agent hand-offs and state files in English (`${CLAUDE_PLUGIN_ROOT}/reference/language.md`). Follow the project's standards where they exist (`${CLAUDE_PLUGIN_ROOT}/reference/standards.md`).
+**Language & standards.** Reply in the user's language; prompts, agent hand-offs and state files in English (`${CLAUDE_PLUGIN_ROOT}/reference/language.md`). Follow the project's standards where they exist (`${CLAUDE_PLUGIN_ROOT}/reference/standards.md`). Workers run on `haiku`/`sonnet` with `model:` set explicitly (`${CLAUDE_PLUGIN_ROOT}/reference/model-tiers.md`). End every report with the short critical review from `${CLAUDE_PLUGIN_ROOT}/reference/after-task.md`.
 
 Spawns a swarm of specialized agents that work multiple tasks **concurrently**, each in its own
 isolated git worktree. This is the only skill in this plugin that executes work — everything below
@@ -15,7 +15,12 @@ it reports `NOT_INITIALIZED`, stop here and ask the user whether to run `/kerrig
 (recommended) or proceed without it just this once; only continue once they've answered. See
 `${CLAUDE_PLUGIN_ROOT}/reference/init-gate.md`.
 
-1. **Refresh the pool first — mechanically before ever reaching for a model.** Task execution is
+0. **Mode and timing.** Read `kerrigan-config-check.sh workflow` (`${CLAUDE_PLUGIN_ROOT}/reference/modes.md`)
+   and note the start time (`date -u +%Y-%m-%dT%H:%M:%SZ`) for step 10. In `plain` mode skip step 1
+   and step 9: the pool comes only from the description, or from `kerrigan-port.sh ready N` when the
+   description is `port` (`/kerrigan:port`).
+
+1. **Refresh the pool first (kanban mode only) — mechanically before ever reaching for a model.** Task execution is
    the trigger point for keeping `BACKLOG.md` honest (there is no cron for this — see
    `${CLAUDE_PLUGIN_ROOT}/reference/backlog-format.md`). Run
    `${CLAUDE_PLUGIN_ROOT}/scripts/kerrigan-reconcile.sh` first: it diffs `BACKLOG.md`'s `NOW` items
@@ -60,7 +65,10 @@ it reports `NOT_INITIALIZED`, stop here and ask the user whether to run `/kerrig
    - Needs external/market/legal/library research → `project-researcher`
    - Needs prioritization or "what/why", not "how" → `product-manager`
    That's the base five, not the ceiling — check `.claude/agents/*.md` for what `spawn` has added
-   and route to a better-fitting spawned role when one exists. If a task doesn't clearly fit any
+   and route to a better-fitting spawned role when one exists. With a role catalog
+   (`${CLAUDE_PLUGIN_ROOT}/reference/role-catalog.md`), run `kerrigan-roles.sh match "<task>" 12`
+   per task and let one `haiku` call pick from the shortlists for the whole pool at once. Set each
+   task's worker tier now, cheapest that fits (`${CLAUDE_PLUGIN_ROOT}/reference/model-tiers.md`). If a task doesn't clearly fit any
    current role, or it's narrow/high-volume enough that a cheaper split is worth it, consult
    `COMPETENCY_GRAPH.yaml` before forcing it into the closest broad role (see
    `${CLAUDE_PLUGIN_ROOT}/reference/roster-management.md` for the exact trigger and format). If
@@ -86,7 +94,7 @@ it reports `NOT_INITIALIZED`, stop here and ask the user whether to run `/kerrig
    per agent.
 
 7. **Launch the swarm.** One message, one `Agent` tool call per batch, all in parallel, each with
-   `isolation: "worktree"` and `run_in_background: true` (per-agent isolation is required —
+   an explicit `model:` from step 4, `isolation: "worktree"` and `run_in_background: true` (per-agent isolation is required —
    multiple agents editing the same working tree concurrently will corrupt each other's edits).
    Each prompt must be fully self-contained: state the goal(s), the pre-resolved context from step
    6, and why the task matters. Do not write "based on the backlog, fix X" — write what X actually
@@ -104,9 +112,17 @@ it reports `NOT_INITIALIZED`, stop here and ask the user whether to run `/kerrig
 8. **Report and don't fabricate.** Tell the user the swarm is running and roughly what each agent
    is doing. Do not predict or invent results — each agent's completion notification arrives later,
    in its own turn. When an agent isolated to a worktree finishes, it reports back a branch/path,
-   the check command result (red or green, per AI-7 in `reference/standards.md`), and whether it committed (per step 7's instruction) or left changes uncommitted; surface those to the
-   user for review/merge, don't merge unilaterally.
+   and whether it committed (per step 7's instruction) or left changes uncommitted; surface those to the
+   user for review/merge, don't merge unilaterally. **Done gate:** for each finished agent run
+   `${CLAUDE_PLUGIN_ROOT}/scripts/kerrigan-verify.sh <worktree> "<check command from PROJECT_MAP.yaml>" "<task id>"`.
+   Only `VERIFIED` counts as done. `FAILED` → re-dispatch once on the next tier up with the failure
+   output (`reference/model-tiers.md`), then report it as failed. `UNVERIFIED` is reported as
+   "not checked", never as done.
 
-9. **Close the loop.** Once the user has merged (or explicitly abandoned) a swarm member's branch,
+9. **Close the loop (kanban mode only).** Once the user has merged (or explicitly abandoned) a swarm member's branch,
    dispatch `product-manager` once more to update `BACKLOG.md`/`PROJECT_PLAN.md` for what shipped
    — same reasoning as step 1, applied to the outcome instead of the input.
+
+10. **Measure and review.** Run `${CLAUDE_PLUGIN_ROOT}/scripts/kerrigan-usage.sh --since <start>
+    --log "<pool summary>"` once all agents finished: real tokens per model and per agent. Then
+    the after-task review (`${CLAUDE_PLUGIN_ROOT}/reference/after-task.md`), using those numbers.
