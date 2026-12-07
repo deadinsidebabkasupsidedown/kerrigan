@@ -4,6 +4,8 @@ user-invocable: true
 argument-hint: ""
 ---
 
+**Language & standards.** Reply in the user's language; prompts, agent hand-offs and state files in English (`${CLAUDE_PLUGIN_ROOT}/reference/language.md`). Follow the project's standards where they exist (`${CLAUDE_PLUGIN_ROOT}/reference/standards.md`).
+
 1. Read `${CLAUDE_PLUGIN_ROOT}/BACKLOG.md`.
 2. Print it to the user as-is (it's already the summary — don't re-expand it into prose, don't
    re-fetch ROADMAP.md/PROJECT_PLAN.md to cross-check unless the user asks for detail on a

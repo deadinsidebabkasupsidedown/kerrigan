@@ -10,7 +10,7 @@ set -euo pipefail
 # what needs regenerating, so `/kerrigan slice` never re-summarizes a
 # directory that hasn't changed since its last slice.
 
-cd "$(dirname "$0")/../../../.."
+. "$(dirname "$0")/_root.sh"
 root="$(pwd)"
 min_files="${KERRIGAN_SLICE_MIN_FILES:-3}"
 

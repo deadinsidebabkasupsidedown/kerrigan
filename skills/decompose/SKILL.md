@@ -4,6 +4,8 @@ user-invocable: true
 argument-hint: "<item or free-text task>"
 ---
 
+**Language & standards.** Reply in the user's language; prompts, agent hand-offs and state files in English (`${CLAUDE_PLUGIN_ROOT}/reference/language.md`). Follow the project's standards where they exist (`${CLAUDE_PLUGIN_ROOT}/reference/standards.md`).
+
 Turns one large/ambiguous task into either a set of short atomic agent-ready steps, or — if it's
 actually a business decision rather than an engineering one — a questionnaire for the user.
 `/kerrigan:orchestrate` calls this internally for free-text descriptions (its step 2); it's also
@@ -32,9 +34,14 @@ it reports `NOT_INITIALIZED`, stop here and ask the user whether to run `/kerrig
    [
      {"id": "T1", "title": "short imperative title", "role": "dev-linear",
       "description": "what X actually is, self-contained, no 'per the backlog'",
-      "files_hint": ["apps/web/src/pages/messenger/thread.rs"]}
+      "files_hint": ["apps/web/src/pages/messenger/thread.rs"],
+      "project": "ad", "rules": ["SPEC", "BE", "API"]}
    ]
    ```
+   `project` is the `PROJECT_MAP.yaml` path (`.` in single mode); `rules` are the rule prefixes or
+   IDs the step must follow (`${CLAUDE_PLUGIN_ROOT}/reference/standards.md`). When the project
+   works spec-first, the first steps of a behavior change are "write spec" and "human approves
+   spec" (role `[OPERATOR]` for the approval), and tests come before code.
    Each entry should be completable by a single agent in one pass — roughly one file/module, one
    clear behavior, independently verifiable. `role` is tagged from the current roster: it starts
    with `dev-linear` / `dev-rnd` / `ux-designer` / `project-researcher` / `product-manager` (see

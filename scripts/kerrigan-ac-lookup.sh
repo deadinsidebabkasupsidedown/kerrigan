@@ -20,8 +20,8 @@ if [[ $# -lt 1 ]]; then
   exit 1
 fi
 
-cd "$(dirname "$0")/../../../.."
-state_dir=".claude/skills/kerrigan"
+. "$(dirname "$0")/_root.sh"
+state_dir="$KERRIGAN_HOME"
 index="$state_dir/AC_INDEX.md"
 
 stopwords='^(the|a|an|to|of|in|on|for|with|and|or|is|it|this|that|please|can|you|make|do|need|want|для|на|по|и|в|во|что|как|нужно|надо|бы|ли|же|мне|меня|это|нам|его|её|мой|моя)$'

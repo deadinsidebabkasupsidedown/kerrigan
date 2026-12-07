@@ -24,3 +24,8 @@ they're allowed.**
   own judgment on this.
 - No config yet is not silence to fill with a guess — it's treated identically to an explicit "no."
   `/kerrigan:config` exists precisely so that silence stops being the thing this policy runs on.
+- **Project rules for the commit itself.** When a commit is allowed, its message follows the
+  project's format (`reference/standards.md`), e.g. NLS GIT-1: `type(module): english description
+  #KEY-####`, in English (LANG-2). No ticket key known: ask, never invent one (AI-6). A project
+  rule that is stricter than `commits_allowed` wins: `git push`, `merge` and `rebase` still need
+  an explicit yes every time (GIT-5, AI-4), and `--no-verify` / `--force` are never used (AI-5).

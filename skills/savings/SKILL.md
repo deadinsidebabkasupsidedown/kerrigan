@@ -4,6 +4,8 @@ user-invocable: true
 argument-hint: ""
 ---
 
+**Language & standards.** Reply in the user's language; prompts, agent hand-offs and state files in English (`${CLAUDE_PLUGIN_ROOT}/reference/language.md`). Follow the project's standards where they exist (`${CLAUDE_PLUGIN_ROOT}/reference/standards.md`).
+
 1. Run `${CLAUDE_PLUGIN_ROOT}/scripts/kerrigan-savings-report.sh` — it aggregates
    `TOKEN_SAVINGS_LOG.md` (appended automatically by `kerrigan-skeleton.sh`,
    `kerrigan-search-compress.sh`, and `kerrigan-bash-compress.sh` whenever one of them actually

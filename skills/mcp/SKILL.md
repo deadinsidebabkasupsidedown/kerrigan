@@ -3,6 +3,8 @@ description: Interviews the user about what external tools/services they want Cl
 argument-hint: "<what you want connected>"
 ---
 
+**Language & standards.** Reply in the user's language; prompts, agent hand-offs and state files in English (`${CLAUDE_PLUGIN_ROOT}/reference/language.md`). Follow the project's standards where they exist (`${CLAUDE_PLUGIN_ROOT}/reference/standards.md`).
+
 Turns "I want task-tracking in an external dashboard" into a working `.mcp.json` entry plus a
 short, concrete list of what the user still has to do by hand (get a token, sign in). Never
 invents a package name or URL from memory — MCP server details change, so every candidate is

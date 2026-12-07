@@ -4,6 +4,8 @@ user-invocable: true
 argument-hint: "<description>"
 ---
 
+**Language & standards.** Reply in the user's language; prompts, agent hand-offs and state files in English (`${CLAUDE_PLUGIN_ROOT}/reference/language.md`). Follow the project's standards where they exist (`${CLAUDE_PLUGIN_ROOT}/reference/standards.md`).
+
 Adds a new, clearly-scoped agent to the roster from a free-text description — the standing way to
 grow the team without hand-editing agent files from scratch each time.
 
@@ -46,6 +48,10 @@ it reports `NOT_INITIALIZED`, stop here and ask the user whether to run `/kerrig
 4. **Template it via script, don't hand-format frontmatter.** With `name`/`description`/`tools`/
    `model` decided (steps 1-3) and the system-prompt body drafted (source-of-truth docs and
    standing constraints, matching the existing roster's structure), call
+   Write the description and body in English (`${CLAUDE_PLUGIN_ROOT}/reference/language.md`). If the
+   role belongs to a project with standards, the body starts with the standards dispatch block
+   (`${CLAUDE_PLUGIN_ROOT}/reference/standards.md`); in workspace mode the name is
+   `<project>-<role>`. Call
    `${CLAUDE_PLUGIN_ROOT}/scripts/kerrigan-spawn.sh <name> <model> "<tools-csv>" -` piping in the
    description line, a blank line, then the body. YAML frontmatter quoting/indentation is a
    mechanical concern — the script gets it right every time instead of spending output tokens

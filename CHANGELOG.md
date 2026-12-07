@@ -1,5 +1,26 @@
 # Changelog
 
+## 1.6.0 — 2026-12-07
+
+- **Workspace mode.** Kerrigan can sit one directory above several projects. `kerrigan-init.sh`
+  detects this (root is not a git repo, git repos below it) and lists each project's own harness:
+  `CLAUDE.md` and its `@` imports, deviations section, `.claude/skills`, `.claude/agents`,
+  settings, `docs/standards` version, specs, ADRs, make targets, stack. `init` writes a
+  `projects:` list to `PROJECT_MAP.yaml`, generates the agents each project needs as
+  `<project>-<role>` in the workspace's `.claude/agents/`, and offers to fill missing config
+  (standards copy, `CLAUDE.md` from template, settings) after one yes. See
+  `reference/workspace.md`.
+- **Project standards.** New `reference/standards.md`: project deviations beat shared rules, shared
+  rules beat kerrigan defaults; spec first, done means the check command is green, commit format,
+  never invent, confirm push/merge. `orchestrate`, `delegate`, `decompose` and `spawn` carry a
+  short standards block into every dispatched agent and route steps to the project's own skills
+  (`nls-*`). `config` asks for `standards_path`.
+- **Language.** New `reference/language.md`: replies in the user's language, everything under the
+  hood (prompts, hand-offs, state files, generated agents) in English to save tokens; project
+  deliverables follow the project's own language rules.
+- All scripts now resolve paths through `scripts/_root.sh`: state lives next to the plugin
+  (`KERRIGAN_HOME`), the working root can be overridden with `KERRIGAN_ROOT`.
+
 ## 1.5.0 — 2026-08-25
 
 - Added an **init gate**: every command except `init`, `config`, `compat`, `backlog`, and `savings`

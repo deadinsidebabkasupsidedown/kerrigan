@@ -16,8 +16,8 @@ if [[ $# -ne 5 ]]; then
 fi
 
 kind="$1"; f1="$2"; f2="$3"; f3="$4"; f4="$5"
-cd "$(dirname "$0")/../../../.."
-state_dir=".claude/skills/kerrigan"
+. "$(dirname "$0")/_root.sh"
+state_dir="$KERRIGAN_HOME"
 ts="$(date '+%Y-%m-%d %H:%M')"
 
 case "$kind" in

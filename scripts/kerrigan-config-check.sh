@@ -5,10 +5,10 @@ set -euo pipefail
 # that assumes a backlog source, checks this first (see reference/commit-policy.md). Missing
 # config is always the safe default (never commit, unknown task source), never an error.
 #
-# Usage: kerrigan-config-check.sh <commits_allowed|task_source|external_tracker_name|backlog_mirror|commits_note>
+# Usage: kerrigan-config-check.sh <commits_allowed|task_source|external_tracker_name|backlog_mirror|commits_note|standards_path>
 
-cd "$(dirname "$0")/../../../.."
-config=".claude/skills/kerrigan/KERRIGAN_CONFIG.yaml"
+. "$(dirname "$0")/_root.sh"
+config="$KERRIGAN_HOME/KERRIGAN_CONFIG.yaml"
 field="${1:?usage: kerrigan-config-check.sh <field>}"
 
 if [[ ! -f "$config" ]]; then

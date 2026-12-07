@@ -15,8 +15,8 @@ set -euo pipefail
 #     last_used/use_count for that slug — the model only ever supplies the
 #     content, never hand-formats the index line or does the date math.
 
-cd "$(dirname "$0")/../../../.."
-state_dir=".claude/skills/kerrigan"
+. "$(dirname "$0")/_root.sh"
+state_dir="$KERRIGAN_HOME"
 index="$state_dir/AC_INDEX.md"
 ac_dir="$state_dir/ac"
 today="$(date +%Y-%m-%d)"
