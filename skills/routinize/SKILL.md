@@ -4,6 +4,8 @@ user-invocable: true
 argument-hint: "<description of a repeated operation>"
 ---
 
+**Language & standards.** Reply in the user's language; prompts, agent hand-offs and state files in English (`${CLAUDE_PLUGIN_ROOT}/reference/language.md`). Follow the project's standards where they exist (`${CLAUDE_PLUGIN_ROOT}/reference/standards.md`).
+
 Auto-generates a local script for a mechanical, deterministic operation that keeps getting asked
 for by hand — the point being to fully remove the model from the loop for that operation going
 forward, not just to make one invocation cheaper.

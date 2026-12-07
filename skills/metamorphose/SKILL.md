@@ -4,6 +4,8 @@ user-invocable: true
 argument-hint: ""
 ---
 
+**Language & standards.** Reply in the user's language; prompts, agent hand-offs and state files in English (`${CLAUDE_PLUGIN_ROOT}/reference/language.md`). Follow the project's standards where they exist (`${CLAUDE_PLUGIN_ROOT}/reference/standards.md`).
+
 Rebuilds the agent roster from its actual competencies rather than its current names — the
 aggressive sibling of `/kerrigan:regroup` (which only nudges descriptions; this can restructure
 the roster itself).

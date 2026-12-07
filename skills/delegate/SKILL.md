@@ -4,6 +4,8 @@ user-invocable: true
 argument-hint: "<task>"
 ---
 
+**Language & standards.** Reply in the user's language; prompts, agent hand-offs and state files in English (`${CLAUDE_PLUGIN_ROOT}/reference/language.md`). Follow the project's standards where they exist (`${CLAUDE_PLUGIN_ROOT}/reference/standards.md`).
+
 Hands off **one** task end to end: figures out the cheapest good route to do it, files it in
 `BACKLOG.md`, executes via that route, and logs it in one line. Unlike `/kerrigan:orchestrate`,
 this is single-task and not a swarm — no user pick-list, it just goes, but it still asks before
@@ -28,8 +30,8 @@ it reports `NOT_INITIALIZED`, stop here and ask the user whether to run `/kerrig
 
 3. **Route-find cheaply, under supervision.** This step exists to save tokens: don't burn your own
    (larger) context matching skills/agents by hand. Dispatch an `Agent` call with `model: "haiku"`
-   (foreground, junior instance, you supervise its output) carrying: the task text, the list of
-   available skills, and the list of available agent types (the full current `.claude/agents/*.md`
+   (foreground, junior instance, you supervise its output) carrying: the task text (in English), the list of
+   available skills (including the project's own skills from `PROJECT_MAP.yaml`), and the list of available agent types (the full current `.claude/agents/*.md`
    roster, not just the base five). Ask it to recommend exactly one route — an existing skill
    (e.g. `impeccable` for UI work), a specific agent role, or, if neither obviously fits, a
    `WebSearch` query to find the standard/efficient approach first — plus one sentence why, under
@@ -58,7 +60,9 @@ it reports `NOT_INITIALIZED`, stop here and ask the user whether to run `/kerrig
      carry its result verbatim into the prompt — per
      `${CLAUDE_PLUGIN_ROOT}/reference/commit-policy.md`, the agent has no other way to know whether
      it may commit, and the default (no config, or `false`) is always "leave changes uncommitted
-     and describe what you changed."
+     and describe what you changed." Also carry the standards dispatch block for the task's project
+     (`${CLAUDE_PLUGIN_ROOT}/reference/standards.md`). If the project has its own skill for the step
+     (e.g. `nls-spec`, `nls-commit`, `nls-review`), that skill is the route.
 
 7. **Log — one line, nothing else, via script.** Call
    `${CLAUDE_PLUGIN_ROOT}/scripts/kerrigan-log.sh delegate "<task, ≤10 words>" "<route used>"

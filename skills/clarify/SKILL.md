@@ -3,6 +3,8 @@ description: Use before starting a change/build task whose "done" state isn't co
 argument-hint: "<task text>"
 ---
 
+**Language & standards.** Reply in the user's language; prompts, agent hand-offs and state files in English (`${CLAUDE_PLUGIN_ROOT}/reference/language.md`). Follow the project's standards where they exist (`${CLAUDE_PLUGIN_ROOT}/reference/standards.md`).
+
 Turns a vague change/build request into a small, concrete, checkable acceptance criterion before
 any action — see `${CLAUDE_PLUGIN_ROOT}/reference/clarify-first.md` for why this gate exists and
 where it doesn't apply (exploratory requests, requests that already name a concrete target). This

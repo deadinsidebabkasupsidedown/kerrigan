@@ -4,6 +4,8 @@ user-invocable: true
 argument-hint: ""
 ---
 
+**Language & standards.** Reply in the user's language; prompts, agent hand-offs and state files in English (`${CLAUDE_PLUGIN_ROOT}/reference/language.md`). Follow the project's standards where they exist (`${CLAUDE_PLUGIN_ROOT}/reference/standards.md`).
+
 Reconciles this plugin's own behavior against the *other* skills installed in the project, so it
 stops covering ground something else already owns more specifically.
 

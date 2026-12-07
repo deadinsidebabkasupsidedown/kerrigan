@@ -4,6 +4,8 @@ user-invocable: true
 argument-hint: ""
 ---
 
+**Language & standards.** Reply in the user's language; prompts, agent hand-offs and state files in English (`${CLAUDE_PLUGIN_ROOT}/reference/language.md`). Follow the project's standards where they exist (`${CLAUDE_PLUGIN_ROOT}/reference/standards.md`).
+
 Refreshes the project's standing architecture map: `SUMMARY.md` at the project root, and one
 `<dir>.slice.md` per key code directory. This is what lets any coding task — this plugin's own
 skills, or a plain Claude Code session with no `/kerrigan` invocation at all — orient in one

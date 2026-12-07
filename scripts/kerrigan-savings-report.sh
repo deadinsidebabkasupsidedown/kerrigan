@@ -6,8 +6,8 @@ set -euo pipefail
 # project," measured, not just "these scripts are designed to save tokens."
 # Backs /kerrigan:savings; also callable directly.
 
-cd "$(dirname "$0")/../../../.."
-log=".claude/skills/kerrigan/TOKEN_SAVINGS_LOG.md"
+. "$(dirname "$0")/_root.sh"
+log="$KERRIGAN_HOME/TOKEN_SAVINGS_LOG.md"
 
 if [[ ! -f "$log" || ! -s "$log" ]]; then
   echo "No savings logged yet. kerrigan-skeleton.sh, kerrigan-search-compress.sh, and"

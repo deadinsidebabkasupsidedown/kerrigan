@@ -104,6 +104,17 @@ cd /path/to/your-project/.claude/skills/kerrigan
 touch BACKLOG.md DELEGATE_LOG.md RESEARCH_LOG.md
 ```
 
+## Standards, workspaces and language
+
+- **Workspace mode.** Clone kerrigan into `<parent>/.claude/skills/kerrigan`, where `<parent>`
+  holds several project repos, and run `/kerrigan:init` from `<parent>`. It maps every project's
+  own harness (`CLAUDE.md`, skills, agents, standards), generates the agents they need and offers
+  to fill missing config. See `reference/workspace.md`.
+- **Standards.** If a project has written standards (`docs/standards/`, `CLAUDE.md` deviations),
+  every command and agent follows them. See `reference/standards.md`.
+- **Language.** Kerrigan answers in your language and works in English under the hood. See
+  `reference/language.md`.
+
 ## Command namespacing
 
 Every skill a Claude Code plugin ships is namespaced `plugin-name:skill-name`, to prevent name

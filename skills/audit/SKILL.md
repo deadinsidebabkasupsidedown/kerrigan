@@ -4,6 +4,8 @@ user-invocable: true
 argument-hint: ""
 ---
 
+**Language & standards.** Reply in the user's language; prompts, agent hand-offs and state files in English (`${CLAUDE_PLUGIN_ROOT}/reference/language.md`). Follow the project's standards where they exist (`${CLAUDE_PLUGIN_ROOT}/reference/standards.md`).
+
 A general audit of `BACKLOG.md`: finds weak/strong points, fixes ordering, flags content gaps,
 and splits every item into agent-doable vs operator-only. Rewrites the file in place; the chat
 reply is a terse summary, not the full analysis.

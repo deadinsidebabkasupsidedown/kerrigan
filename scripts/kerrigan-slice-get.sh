@@ -14,7 +14,7 @@ set -euo pipefail
 #   no path -> just SUMMARY.md
 #   path    -> SUMMARY.md + every *.slice.md from root down to path's directory
 
-cd "$(dirname "$0")/../../../.."
+. "$(dirname "$0")/_root.sh"
 root="$(pwd)"
 
 status_of() {

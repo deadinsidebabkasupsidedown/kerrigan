@@ -4,6 +4,8 @@ user-invocable: true
 argument-hint: "[free-text description]"
 ---
 
+**Language & standards.** Reply in the user's language; prompts, agent hand-offs and state files in English (`${CLAUDE_PLUGIN_ROOT}/reference/language.md`). Follow the project's standards where they exist (`${CLAUDE_PLUGIN_ROOT}/reference/standards.md`).
+
 Spawns a swarm of specialized agents that work multiple tasks **concurrently**, each in its own
 isolated git worktree. This is the only skill in this plugin that executes work — everything below
 happens via delegated agents, never by editing project files directly in the main thread.
@@ -92,12 +94,17 @@ it reports `NOT_INITIALIZED`, stop here and ask the user whether to run `/kerrig
    `${CLAUDE_PLUGIN_ROOT}/reference/commit-policy.md`, a fresh agent has no other way to know
    whether it may commit, and the default (no config, or `commits_allowed: false`) is always "leave
    your changes uncommitted and describe what you changed," never silence for the agent to fill
-   with its own judgment.
+   with its own judgment. **Every prompt also carries the standards dispatch block** from
+   `${CLAUDE_PLUGIN_ROOT}/reference/standards.md` for the batch's project (from
+   `PROJECT_MAP.yaml`; in workspace mode each batch works in one project only, and its worktree is
+   that project's repo). Prompts are in English (`${CLAUDE_PLUGIN_ROOT}/reference/language.md`).
+   Behavior-changing tasks follow the project's spec-first order and stop for human approval of
+   the spec before code.
 
 8. **Report and don't fabricate.** Tell the user the swarm is running and roughly what each agent
    is doing. Do not predict or invent results — each agent's completion notification arrives later,
-   in its own turn. When an agent isolated to a worktree finishes, it reports back a branch/path and
-   whether it committed (per step 7's instruction) or left changes uncommitted; surface those to the
+   in its own turn. When an agent isolated to a worktree finishes, it reports back a branch/path,
+   the check command result (red or green, per AI-7 in `reference/standards.md`), and whether it committed (per step 7's instruction) or left changes uncommitted; surface those to the
    user for review/merge, don't merge unilaterally.
 
 9. **Close the loop.** Once the user has merged (or explicitly abandoned) a swarm member's branch,

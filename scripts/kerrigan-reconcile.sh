@@ -7,9 +7,9 @@ set -euo pipefail
 # Exits 0 with "no drift detected" when clean, exits 1 and prints findings
 # when a full reconcile pass is actually warranted.
 
-cd "$(dirname "$0")/../../../.."
+. "$(dirname "$0")/_root.sh"
 
-state_dir=".claude/skills/kerrigan"
+state_dir="$KERRIGAN_HOME"
 backlog="$state_dir/BACKLOG.md"
 plan="PROJECT_PLAN.md"
 

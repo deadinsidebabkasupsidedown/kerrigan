@@ -4,6 +4,8 @@ user-invocable: true
 argument-hint: "<topic>"
 ---
 
+**Language & standards.** Reply in the user's language; prompts, agent hand-offs and state files in English (`${CLAUDE_PLUGIN_ROOT}/reference/language.md`). Follow the project's standards where they exist (`${CLAUDE_PLUGIN_ROOT}/reference/standards.md`).
+
 Spawns a small swarm of research angles on one topic and writes the result up as a vision,
 concept, or research doc — matching the conventions already used in `docs/vision/`, `docs/design/`,
 and `docs/research/`.

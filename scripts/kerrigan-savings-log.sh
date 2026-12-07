@@ -19,8 +19,8 @@ if [[ $# -ne 4 ]]; then
 fi
 
 script_name="$1"; before="$2"; after="$3"; label="$4"
-cd "$(dirname "$0")/../../../.."
-state_dir=".claude/skills/kerrigan"
+. "$(dirname "$0")/_root.sh"
+state_dir="$KERRIGAN_HOME"
 mkdir -p "$state_dir"
 ts="$(date '+%Y-%m-%d %H:%M')"
 

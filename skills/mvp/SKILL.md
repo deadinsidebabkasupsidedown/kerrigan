@@ -4,6 +4,8 @@ user-invocable: true
 argument-hint: "<feature description>"
 ---
 
+**Language & standards.** Reply in the user's language; prompts, agent hand-offs and state files in English (`${CLAUDE_PLUGIN_ROOT}/reference/language.md`). Follow the project's standards where they exist (`${CLAUDE_PLUGIN_ROOT}/reference/standards.md`).
+
 Takes a fed-in text description of a feature and scopes it down to a minimal viable
 configuration, plus a brief roadmap for what comes after. Not a full decompose — the output is a
 scope decision and a short staged outline, not an atomic task list (run `/kerrigan:decompose`

@@ -4,6 +4,8 @@ user-invocable: true
 argument-hint: ""
 ---
 
+**Language & standards.** Reply in the user's language; prompts, agent hand-offs and state files in English (`${CLAUDE_PLUGIN_ROOT}/reference/language.md`). Follow the project's standards where they exist (`${CLAUDE_PLUGIN_ROOT}/reference/standards.md`).
+
 A birds-eye snapshot: what's actually happening on the project right now, not what the docs
 claim. Feeds `/kerrigan:regroup`; also the thing to run before a big planning conversation when
 nobody's sure what state things are actually in.

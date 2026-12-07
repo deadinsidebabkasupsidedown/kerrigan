@@ -4,6 +4,8 @@ user-invocable: true
 argument-hint: "<idea>"
 ---
 
+**Language & standards.** Reply in the user's language; prompts, agent hand-offs and state files in English (`${CLAUDE_PLUGIN_ROOT}/reference/language.md`). Follow the project's standards where they exist (`${CLAUDE_PLUGIN_ROOT}/reference/standards.md`).
+
 The autonomous meta-orchestrator: takes an abstract idea all the way to 100% build-ready, chaining
 `research → mvp → decompose → spawn → audit` under the hood so the user doesn't have to invoke each
 stage by hand. Stops at build-ready — it does not spawn the execution swarm itself; that's still

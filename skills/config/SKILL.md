@@ -4,6 +4,8 @@ user-invocable: true
 argument-hint: ""
 ---
 
+**Language & standards.** Reply in the user's language; prompts, agent hand-offs and state files in English (`${CLAUDE_PLUGIN_ROOT}/reference/language.md`). Follow the project's standards where they exist (`${CLAUDE_PLUGIN_ROOT}/reference/standards.md`).
+
 Writes `KERRIGAN_CONFIG.yaml` — the short, machine-checked policy file every other command in this
 plugin consults before assuming a task source or running `git commit`. Two questions, not a full
 interview; this is policy, not project mapping (`/kerrigan:init` does that). Exempt from the
@@ -28,6 +30,9 @@ hasn't touched yet.
      — that's also the safe default this file ships with before anyone answers at all. If yes, ask
      whether there's a scope note worth recording (e.g. "only on feature branches", "only after
      tests pass").
+   - **Standards** — is there a shared standards repo checked out locally (e.g.
+     `nls-kz/standards`)? Ask for its path; empty if none. Projects with their own
+     `docs/standards/` copy use that copy first (`reference/standards.md`).
 
 3. **Write `${CLAUDE_PLUGIN_ROOT}/KERRIGAN_CONFIG.yaml`** (gitignored, same family as
    `ROLE_MATRIX.yaml` — machine-checked, not a human-curated doc):
@@ -39,6 +44,7 @@ hasn't touched yet.
    backlog_mirror: true            # keep BACKLOG.md as a local mirror even when task_source is external_tracker
    commits_allowed: false          # true only on the user's explicit say-so — see reference/commit-policy.md
    commits_note: ""                # optional scope note
+   standards_path: ""              # local checkout of the shared standards repo, if any
    ```
 
 4. Report tersely: what got set, and — if `commits_allowed: true` — restate the scope note back so

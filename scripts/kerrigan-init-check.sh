@@ -8,8 +8,8 @@ set -euo pipefail
 # Usage: kerrigan-init-check.sh
 # Prints INITIALIZED (exit 0) if PROJECT_MAP.yaml exists, NOT_INITIALIZED (exit 1) otherwise.
 
-cd "$(dirname "$0")/../../../.."
-state_dir=".claude/skills/kerrigan"
+. "$(dirname "$0")/_root.sh"
+state_dir="$KERRIGAN_HOME"
 
 if [[ -f "$state_dir/PROJECT_MAP.yaml" ]]; then
   echo "INITIALIZED"
