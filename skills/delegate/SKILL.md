@@ -66,11 +66,10 @@ it reports `NOT_INITIALIZED`, stop here and ask the user whether to run `/kerrig
      code-writing roles so an unattended change stays reversible; skip isolation for roles that
      need the live dev server (e.g. `ux-designer` iterating in a browser) or that only produce a
      standalone doc (e.g. a research-only role writing to `docs/`, nothing tracked at risk). Before
-     dispatching, run `${CLAUDE_PLUGIN_ROOT}/scripts/kerrigan-config-check.sh commits_allowed` and
-     carry its result verbatim into the prompt — per
-     `${CLAUDE_PLUGIN_ROOT}/reference/commit-policy.md`, the agent has no other way to know whether
-     it may commit, and the default (no config, or `false`) is always "leave changes uncommitted
-     and describe what you changed." Also carry the standards dispatch block for the task's project
+     dispatching, run `${CLAUDE_PLUGIN_ROOT}/scripts/kerrigan-run.sh perms` and carry its git level into the
+     prompt as a plain line ("commit on your own branch" or "leave changes uncommitted") — per
+     `${CLAUDE_PLUGIN_ROOT}/reference/commit-policy.md`, the agent has no other way to know. Deliver
+     with `kerrigan-ship.sh ship`, which goes only as far as that level allows. Also carry the standards dispatch block for the task's project
      (`${CLAUDE_PLUGIN_ROOT}/reference/standards.md`). If the project has its own skill for the step
      (e.g. `nls-spec`, `nls-commit`, `nls-review`), that skill is the route.
 

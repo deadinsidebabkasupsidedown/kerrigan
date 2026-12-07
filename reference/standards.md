@@ -39,8 +39,10 @@ to search for it again.
 - **Commits (GIT-1, LANG-2).** When committing is allowed at all (`reference/commit-policy.md`),
   use the project's message format, e.g. `type(module): description #KEY-####`.
 - **Never invent (AI-6, SPEC-3).** No made-up ticket keys, hosts, versions or business rules: ask.
-- **Human confirmation (AI-4, GIT-5).** Push, merge, rebase, DB wipes, CI/infra edits and anything
-  sent to an external system need an explicit yes each time. AI-5 actions (force push, reading
+- **Human confirmation (AI-4, GIT-5).** Push and merge need an explicit yes: the user's grant in
+  the request, or a `git_permissions` level they set themselves (`reference/commit-policy.md`).
+  Rebase, DB wipes, CI/infra edits and anything else sent to an external system need their own
+  yes each time. AI-5 actions (force push, reading
   secrets, `--no-verify`) are never done.
 - **Language.** Project deliverables follow the project's language rules
   (`reference/language.md`).

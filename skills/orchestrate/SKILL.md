@@ -95,7 +95,7 @@ there to answer: follow `${CLAUDE_PLUGIN_ROOT}/reference/autonomy.md` at every s
    `Explore`/`Grep`/slice lookups on the same shared code — the dominant, avoidable token cost of
    running agents concurrently rather than one at a time. See
    `${CLAUDE_PLUGIN_ROOT}/reference/context-economy.md`. Run
-   `${CLAUDE_PLUGIN_ROOT}/scripts/kerrigan-config-check.sh commits_allowed` in this same turn too —
+   `${CLAUDE_PLUGIN_ROOT}/scripts/kerrigan-run.sh perms` in this same turn too —
    the result feeds step 7's commit-permission line, resolved once for the whole swarm rather than
    per agent.
 
@@ -111,8 +111,8 @@ there to answer: follow `${CLAUDE_PLUGIN_ROOT}/reference/autonomy.md` at every s
    6, and why the task matters. Do not write "based on the backlog, fix X" — write what X actually
    is. **Every prompt must also carry step 6's commit-permission result verbatim** — per
    `${CLAUDE_PLUGIN_ROOT}/reference/commit-policy.md`, a fresh agent has no other way to know
-   whether it may commit, and the default (no config, or `commits_allowed: false`) is always "leave
-   your changes uncommitted and describe what you changed," never silence for the agent to fill
+   whether it may commit: git `none` → "leave your changes uncommitted and describe what you
+   changed", `commit` or higher → "commit on your own branch", never silence for the agent to fill
    with its own judgment. **Every prompt also carries the standards dispatch block** from
    `${CLAUDE_PLUGIN_ROOT}/reference/standards.md` for the batch's project (from
    `PROJECT_MAP.yaml`; in workspace mode each batch works in one project only, and its worktree is
@@ -124,7 +124,8 @@ there to answer: follow `${CLAUDE_PLUGIN_ROOT}/reference/autonomy.md` at every s
    is doing. Do not predict or invent results — each agent's completion notification arrives later,
    in its own turn. When an agent isolated to a worktree finishes, it reports back a branch/path,
    and whether it committed (per step 7's instruction) or left changes uncommitted; surface those to the
-   user for review/merge, don't merge unilaterally. Journal the outcome after the gate below:
+   user for review, and deliver only through `kerrigan-ship.sh` as far as `kerrigan-run.sh perms`
+   allows (`/kerrigan:go` step 4). Journal the outcome after the gate below:
    `kerrigan-run.sh set <id> <done|failed> verdict=<verdict> branch=<branch> worktree=<path>`. **Done gate:** for each finished agent run
    `${CLAUDE_PLUGIN_ROOT}/scripts/kerrigan-verify.sh <worktree> "<check command from PROJECT_MAP.yaml>" "<task id>"`.
    Only `VERIFIED` counts as done. `FAILED` → re-dispatch once on the next tier up with the failure

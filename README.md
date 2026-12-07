@@ -8,6 +8,33 @@ It is a separately versioned, independently installable and updatable plugin —
 relationship the [`impeccable`](https://www.npmjs.com/package/impeccable) design skill has to the
 projects that use it, rather than something hand-copied into one project's `.claude/skills/`.
 
+## How to use it
+
+Open Claude Code in the project and write what you want, in any language:
+
+> добавь экспорт заказов в CSV, покрой тестами, запушь и открой PR
+
+`/kerrigan:go` picks it up (its description routes plain requests to it; `init` can also add a
+two-line note to `CLAUDE.md`). In that one session it:
+
+1. asks at most one round of questions, only what the code and docs cannot answer;
+2. plans, journals every task (`kerrigan-run.sh`), and runs parallel `haiku`/`sonnet` agents in
+   isolated worktrees, wave after wave, until everything is done or needs you;
+3. checks every result (`kerrigan-verify.sh`), retries a failure once on a stronger model in the
+   same worktree;
+4. merges the task branches into `kerrigan/<run>`, checks again, and delivers as far as you
+   allowed: local commit, push, PR, or merge after green CI (`kerrigan-ship.sh`);
+5. reports in your language: result, what was checked, what is blocked and why, real tokens.
+
+**What it may do with git** is up to you. The standing level is `git_permissions` in the config
+(`commit` on its own branches by default; `push`, `pr`, `merge`, or `none`). To allow more for
+one job, just say it in the request: "запушь", "открой PR", "смержи, когда тесты зелёные". That
+grant lasts for that job only. It never force-pushes, never commits to your branch directly, and
+never merges a red or unchecked result.
+
+"продолжай" resumes an unfinished run from its journal. For runs with nobody at the keyboard
+(CI, cron), see [Autonomous runs](#autonomous-runs).
+
 ## What it does
 
 `kerrigan` turns a `BACKLOG.md` file and a roster of specialized subagents into a working
@@ -38,16 +65,16 @@ tooling has actually measured, not just what it's designed to do.
 
 Every command except `init`, `config`, and `compat` refuses to guess on a project it hasn't been
 told about: it checks for `init` having run first (`reference/init-gate.md`) and asks before
-proceeding on an unmapped project. And none of them — nor any agent they dispatch — ever run `git
-commit` unassisted: that requires `commits_allowed: true` in `KERRIGAN_CONFIG.yaml`, written by
-`/kerrigan:config`, which defaults to `false` until the user explicitly says otherwise
-(`reference/commit-policy.md`).
+proceeding on an unmapped project. Git actions go only as far as the user allowed: `git_permissions` in `KERRIGAN_CONFIG.yaml`
+(`none`, `commit` on kerrigan's own branches by default, `push`, `pr`, `merge`), or a grant said
+in the request itself for that one job (`reference/commit-policy.md`).
 
 Twenty-two commands, in ten groups. Every command is a separate skill, invoked as
 `/kerrigan:<name>` (see [Command namespacing](#command-namespacing) below for why):
 
 | Group | Command | What it does |
 |---|---|---|
+| Front door | `go <what you want>` | Takes a plain-language request to done in one session: one round of questions at most, plan, parallel agents in worktrees, checks, one retry on a stronger model, integration, and delivery (commit / push / PR / merge) as far as `git_permissions` or the request itself allows. Picked up automatically from plain requests. |
 | Setup | `init` | First-run bootstrap — maps the project's docs/roster/history without overwriting any of it. Scanning runs via `kerrigan-init.sh`; synthesis runs on `haiku`. Offers to run `config` immediately after, if it hasn't run yet. |
 | | `config` | Interviews the user once about task source (internal backlog / external tracker / none) and whether commits are ever allowed without asking — writes `KERRIGAN_CONFIG.yaml`, which every other command checks before assuming either. Exempt from the init gate; must work on a project `init` hasn't touched yet. |
 | Request quality | `clarify` | Turns a vague change/build request ("paint the button") into a concrete, checkable acceptance criterion before any action, per Claude Code's own best-practices guidance. Caches question templates per task shape (`kerrigan-ac-lookup.sh`/`kerrigan-ac-save.sh`, no model call for the cache check) so a recurring task type doesn't re-derive its question set from scratch. Skips entirely for requests that are already concrete, or exploratory. |
@@ -124,17 +151,17 @@ touch BACKLOG.md DELEGATE_LOG.md RESEARCH_LOG.md
 
 ## Autonomous runs
 
-Kerrigan can run with nobody at the keyboard (`reference/autonomy.md`):
+For headless use only (CI, cron); day to day, just ask in a session (above). Kerrigan can run with nobody at the keyboard (`reference/autonomy.md`):
 
 ```bash
-# once, attended: /kerrigan:init and /kerrigan:config (commits_allowed: branch, run_budget_tokens)
+# once, attended: /kerrigan:init and /kerrigan:config (git_permissions, run_budget_tokens)
 .claude/skills/kerrigan/scripts/kerrigan-loop.sh --budget 3000000 --sessions 10 -- \
   --permission-mode acceptEdits --allowedTools "Bash(.claude/skills/kerrigan/scripts/*) Bash(make check) Bash(git status) Bash(git diff *) Bash(git add *) Bash(git commit *) Read Edit Write Grep Glob Agent"
 ```
 
 - Each session runs `claude -p` with `KERRIGAN_AUTONOMY=unattended`: no questions; what needs a
   human (vague task, business decision, spec approval, operator step) is journaled `blocked`,
-  the rest is done, checked and committed to the agent's own branch. Never pushed or merged.
+  the rest is done, checked and delivered as far as `git_permissions` allows.
 - **Run journal** (`kerrigan-run.sh`): every task's status, tier, attempts, worktree, branch and
   verdict, in `<state>/runs/`. A new session resumes the open run; a failed task is retried once
   on the next tier in its own worktree.
@@ -143,7 +170,7 @@ Kerrigan can run with nobody at the keyboard (`reference/autonomy.md`):
   `<state>/loop/<start>/`.
 - **Limits:** `max_parallel` agents per wave, `max_waves` per session, `run_budget_tokens`,
   `KERRIGAN_VERIFY_TIMEOUT` per check, `setup_command` before the first check in a fresh worktree.
-  Any config field can be overridden for one run as `KERRIGAN_<FIELD>` (not `commits_allowed`).
+  Any config field can be overridden for one run as `KERRIGAN_<FIELD>` (not `git_permissions`).
 - Pick the permissions yourself: `--allowedTools` is the safe default; the loop never adds
   `--dangerously-skip-permissions`.
 
