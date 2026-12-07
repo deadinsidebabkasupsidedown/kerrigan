@@ -20,3 +20,6 @@ the project has been mapped before doing its own work.
 This is a deliberate reversal of `init`'s own original framing ("nothing else in this plugin hard-
 depends on init having run") — every gated command now hard-depends on it, or at minimum asks
 before proceeding without it.
+
+Under `autonomy: unattended` (`reference/autonomy.md`) there is nobody to ask: `NOT_INITIALIZED`
+ends the run with `KERRIGAN_BLOCKED: not initialized`; `init` itself is attended-only.

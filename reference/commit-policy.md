@@ -9,8 +9,10 @@ itself to: **commits happen only when the user has explicitly said, in `KERRIGAN
 they're allowed.**
 
 - Before any step that would otherwise commit, run
-  `${CLAUDE_PLUGIN_ROOT}/scripts/kerrigan-config-check.sh commits_allowed`. Anything other than a
-  literal `true` — including "no config yet" — means: do not commit. Leave changes staged or
+  `${CLAUDE_PLUGIN_ROOT}/scripts/kerrigan-config-check.sh commits_allowed`. `true`: commit.
+  `branch`: commit only on the agent's own non-default branch (its worktree branch), never on
+  `main`/`master`/the default branch: the setting for unattended loops, so a later session can
+  pick the work up from the branch. Anything else — including "no config yet" — means: do not commit. Leave changes staged or
   sitting uncommitted on whatever branch/worktree they're in, and say so explicitly in the report
   ("N files changed, uncommitted, awaiting your go-ahead — run `/kerrigan:config` to change this").
 - **This has to be told to the agent, not assumed.** A dispatched `Agent` has no way to read this

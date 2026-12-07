@@ -4,7 +4,7 @@ user-invocable: true
 argument-hint: ""
 ---
 
-**Language & standards.** Reply in the user's language; prompts, agent hand-offs and state files in English (`${CLAUDE_PLUGIN_ROOT}/reference/language.md`). Follow the project's standards where they exist (`${CLAUDE_PLUGIN_ROOT}/reference/standards.md`). Workers run on `haiku`/`sonnet` with `model:` set explicitly (`${CLAUDE_PLUGIN_ROOT}/reference/model-tiers.md`). End every report with the short critical review from `${CLAUDE_PLUGIN_ROOT}/reference/after-task.md`.
+**Rules.** Read `${CLAUDE_PLUGIN_ROOT}/reference/rules.md` once per session and follow it: the user's language outside, English inside, the project's standards, an explicit worker `model:`, the state folder, unattended mode (never ask), and the after-task review.
 
 Writes `KERRIGAN_CONFIG.yaml` — the short, machine-checked policy file every other command in this
 plugin consults before assuming a task source or running `git commit`. Two questions, not a full
@@ -37,11 +37,16 @@ hasn't touched yet.
      (`reference/model-tiers.md`). Ask only if the user wants something else.
    - **Role catalog** — any folder(s) of extra roles to include (`roles_path`,
      `reference/role-catalog.md`)? Empty if none.
+   - **Unattended runs** — will kerrigan run with nobody watching (`claude -p`,
+     `scripts/kerrigan-loop.sh`)? If yes: `commits_allowed: branch` (so work survives between
+     sessions), a `run_budget_tokens` (required by the loop), `setup_command` for fresh worktrees
+     (e.g. `npm ci`), and leave `autonomy: attended`: the loop sets `KERRIGAN_AUTONOMY=unattended`
+     itself (`reference/autonomy.md`).
    - **Standards** — is there a shared standards repo checked out locally (e.g.
      `nls-kz/standards`)? Ask for its path; empty if none. Projects with their own
      `docs/standards/` copy use that copy first (`reference/standards.md`).
 
-3. **Write `${CLAUDE_PLUGIN_ROOT}/KERRIGAN_CONFIG.yaml`** (gitignored, same family as
+3. **Write `<state>/KERRIGAN_CONFIG.yaml`** (gitignored, same family as
    `ROLE_MATRIX.yaml` — machine-checked, not a human-curated doc):
    ```yaml
    # kerrigan project config — written by /kerrigan:config.
@@ -49,7 +54,7 @@ hasn't touched yet.
    task_source: internal_backlog   # internal_backlog | external_tracker | none
    external_tracker_name: ""       # set when task_source is external_tracker
    backlog_mirror: true            # keep BACKLOG.md as a local mirror even when task_source is external_tracker
-   commits_allowed: false          # true only on the user's explicit say-so — see reference/commit-policy.md
+   commits_allowed: false          # true | branch | false — true/branch only on the user's explicit say-so (reference/commit-policy.md)
    commits_note: ""                # optional scope note
    standards_path: ""              # local checkout of the shared standards repo, if any
    workflow: plain                 # plain | kanban
@@ -57,6 +62,11 @@ hasn't touched yet.
    worker_models: haiku,sonnet     # tiers dispatched workers may use
    roles_path: ""                  # extra role catalog folders, colon-separated
    port_registry: docs/port/registry.yaml
+   run_budget_tokens: 0            # runaway guard per run (input+cache_write+output); 0 = off
+   autonomy: attended              # attended | unattended (reference/autonomy.md); KERRIGAN_AUTONOMY env wins
+   max_parallel: 4                 # agents per wave
+   max_waves: 3                    # waves per session
+   setup_command: ""               # run once per fresh worktree before its check, e.g. npm ci
    ```
 
 4. Report tersely: what got set, and — if `commits_allowed: true` — restate the scope note back so

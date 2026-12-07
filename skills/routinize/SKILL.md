@@ -4,7 +4,7 @@ user-invocable: true
 argument-hint: "<description of a repeated operation>"
 ---
 
-**Language & standards.** Reply in the user's language; prompts, agent hand-offs and state files in English (`${CLAUDE_PLUGIN_ROOT}/reference/language.md`). Follow the project's standards where they exist (`${CLAUDE_PLUGIN_ROOT}/reference/standards.md`). Workers run on `haiku`/`sonnet` with `model:` set explicitly (`${CLAUDE_PLUGIN_ROOT}/reference/model-tiers.md`). End every report with the short critical review from `${CLAUDE_PLUGIN_ROOT}/reference/after-task.md`.
+**Rules.** Read `${CLAUDE_PLUGIN_ROOT}/reference/rules.md` once per session and follow it: the user's language outside, English inside, the project's standards, an explicit worker `model:`, the state folder, unattended mode (never ask), and the after-task review.
 
 Auto-generates a local script for a mechanical, deterministic operation that keeps getting asked
 for by hand — the point being to fully remove the model from the loop for that operation going
@@ -31,7 +31,7 @@ it reports `NOT_INITIALIZED`, stop here and ask the user whether to run `/kerrig
    gitignored like every other state file: it's project-specific automation, not plugin code, and
    isn't touched by an update.
 
-4. **Register it** in `${CLAUDE_PLUGIN_ROOT}/ROUTINES.md` (gitignored): one line — name, one-line
+4. **Register it** in `<state>/ROUTINES.md` (gitignored): one line — name, one-line
    purpose, invocation (`bash ${CLAUDE_PLUGIN_ROOT}/scripts/local/<slug>.sh [args]`).
 
 5. Report tersely: script path, exactly what it replaces, and the direct invocation for next time

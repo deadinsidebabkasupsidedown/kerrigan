@@ -14,18 +14,23 @@ set -euo pipefail
 #   --session       only this session id (and its subagents).
 #   --all-projects  every project folder, not just the one for the current root.
 #   --log           also append a one-line summary to TASK_USAGE.md.
+#   --limit N       runaway guard: exit 3 and print BUDGET_EXCEEDED when the
+#                   billed-at-full-rate tokens (input + cache_write + output,
+#                   cache reads excluded) since --since pass N. Orchestrators
+#                   call it before every new dispatch or re-dispatch.
 #
 # `orchestrate`/`delegate` note the start time before dispatching and call this
 # with --since and --log when the task ends: that line is the task's real cost.
 # Set CLAUDE_CONFIG_DIR if transcripts live somewhere other than ~/.claude.
 
-since=""; session=""; all="no"; label=""
+since=""; session=""; all="no"; label=""; limit="0"
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --since) since="$2"; shift 2 ;;
     --session) session="$2"; shift 2 ;;
     --all-projects) all="yes"; shift ;;
     --log) label="$2"; shift 2 ;;
+    --limit) limit="$2"; shift 2 ;;
     *) echo "unknown arg: $1" >&2; exit 1 ;;
   esac
 done
@@ -40,9 +45,10 @@ else
 fi
 command -v python3 >/dev/null || { echo "kerrigan-usage: python3 is required" >&2; exit 1; }
 
-python3 -I - "$since" "$session" "$label" "$KERRIGAN_HOME/TASK_USAGE.md" "${dirs[@]}" <<'PY'
+python3 -I - "$since" "$session" "$label" "$KERRIGAN_STATE/TASK_USAGE.md" "$limit" "${dirs[@]}" <<'PY'
 import json, os, sys, glob, datetime
-since, session, label, logpath, *dirs = sys.argv[1:]
+since, session, label, logpath, limit, *dirs = sys.argv[1:]
+limit = int(limit or 0)
 files = []
 for d in dirs:
     files += glob.glob(os.path.join(d, "**", "*.jsonl"), recursive=True)
@@ -86,4 +92,9 @@ if label:
     with open(logpath, "a") as fh:
         fh.write(f"{ts} | {label} | since {since or 'start'} | {models}\n")
     print(f"\nlogged to {logpath}")
+if limit:
+    spent = tot[0] + tot[1] + tot[3]
+    if spent > limit:
+        print(f"\nBUDGET_EXCEEDED: {fmt(spent)} > {fmt(limit)} tokens (input+cache_write+output)"); sys.exit(3)
+    print(f"\nbudget ok: {fmt(spent)} of {fmt(limit)} tokens")
 PY

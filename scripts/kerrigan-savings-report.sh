@@ -7,7 +7,7 @@ set -euo pipefail
 # Backs /kerrigan:savings; also callable directly.
 
 . "$(dirname "$0")/_root.sh"
-log="$KERRIGAN_HOME/TOKEN_SAVINGS_LOG.md"
+log="$KERRIGAN_STATE/TOKEN_SAVINGS_LOG.md"
 
 if [[ ! -f "$log" || ! -s "$log" ]]; then
   echo "No savings logged yet. kerrigan-skeleton.sh, kerrigan-search-compress.sh, and"

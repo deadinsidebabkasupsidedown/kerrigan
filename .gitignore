@@ -22,3 +22,7 @@ VERIFY_LOG.md
 TASK_USAGE.md
 roles/
 ROLES_INDEX.tsv
+runs/
+loop/
+STOP
+setup-done/

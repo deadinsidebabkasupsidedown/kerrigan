@@ -3,7 +3,7 @@
 Claude Code puts the description of every agent in `.claude/agents/` into every session's
 context. Fine for 5 roles, ruinous for 1000. So a big roster lives in a **catalog** instead:
 
-- Catalog folders: `${CLAUDE_PLUGIN_ROOT}/roles/` (gitignored, per install) and any folders in
+- Catalog folders: `roles/` in the state folder (`kerrigan-config-check.sh state_dir`, gitignored, per install) and any folders in
   `roles_path` (`KERRIGAN_CONFIG.yaml`, colon-separated, e.g. a shared team repo of roles). Drop
   any number of role files there: same format as an agent file, plus optional `tags:`.
   ```markdown
@@ -34,6 +34,13 @@ A catalog role is not a registered agent type, so dispatch it as a general-purpo
 prompt: <role body> + <task> + <standards dispatch block>)`. Read the body with
 `kerrigan-roles.sh show <name>` → `Read` that path. The role's `tools:` line goes into the prompt
 as the allowed tool list.
+
+That `tools:` line is only a request in the prompt: a general-purpose agent still has every
+tool. For a role that runs often, and always for unattended loops, `kerrigan-roles.sh install
+<name>` copies it into `.claude/agents/`; from the next session it is a real agent type
+(`subagent_type: <name>`) whose `tools:` and `model:` Claude Code enforces. Each session of
+`kerrigan-loop.sh` is a new session, so a role installed in one is enforced in the next. Keep
+`.claude/agents/` under ~20 roles: uninstall (delete the file) roles that stopped being used.
 
 Tags are what make matching good at scale: when a role is added without tags, `spawn` adds 3-6
 lowercase tags from its domain, stack and action.

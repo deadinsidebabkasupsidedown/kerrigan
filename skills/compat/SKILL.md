@@ -1,5 +1,5 @@
 ---
-description: Compatibility bridge for the legacy pre-1.0.0 "/kerrigan <subcommand>" syntax (space-separated, no colon). Triggers whenever the user types "/kerrigan" followed by one of this plugin's subcommand names — init, backlog, audit, helicopter, regroup, evolve, spawn, metamorphose, divide, decompose, mvp, orchestrate, delegate, research, summarize, slice, routinize, vibe — as one word, e.g. "/kerrigan vibe <idea>" or "/kerrigan slice". Since 1.0.0 every subcommand is its own namespaced skill (/kerrigan:vibe, /kerrigan:slice, ...); this skill exists purely so the old muscle-memory syntax keeps working without the user having to relearn it.
+description: Legacy syntax bridge. Use when the user types "/kerrigan <subcommand>" with a space (e.g. "/kerrigan vibe <idea>"): run /kerrigan:<subcommand> instead.
 ---
 
 The user typed the **old** `/kerrigan <subcommand> [args]` syntax (single word after `/kerrigan`,

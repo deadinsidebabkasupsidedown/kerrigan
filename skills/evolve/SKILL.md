@@ -4,7 +4,7 @@ user-invocable: true
 argument-hint: ""
 ---
 
-**Language & standards.** Reply in the user's language; prompts, agent hand-offs and state files in English (`${CLAUDE_PLUGIN_ROOT}/reference/language.md`). Follow the project's standards where they exist (`${CLAUDE_PLUGIN_ROOT}/reference/standards.md`). Workers run on `haiku`/`sonnet` with `model:` set explicitly (`${CLAUDE_PLUGIN_ROOT}/reference/model-tiers.md`). End every report with the short critical review from `${CLAUDE_PLUGIN_ROOT}/reference/after-task.md`.
+**Rules.** Read `${CLAUDE_PLUGIN_ROOT}/reference/rules.md` once per session and follow it: the user's language outside, English inside, the project's standards, an explicit worker `model:`, the state folder, unattended mode (never ask), and the after-task review.
 
 Reconciles this plugin's own behavior against the *other* skills installed in the project, so it
 stops covering ground something else already owns more specifically.
@@ -20,7 +20,7 @@ it reports `NOT_INITIALIZED`, stop here and ask the user whether to run `/kerrig
 2. For each of this plugin's own routing behaviors (e.g. UI/design work routing to a generic role),
    check whether another skill already claims that ground more specifically (e.g. a dedicated
    design skill). Where one does, that's redundant capability to route around, not a gap to fill.
-3. Write `${CLAUDE_PLUGIN_ROOT}/SKILL_TRAITS.md` (gitignored): one line per trait/behavior, status
+3. Write `<state>/SKILL_TRAITS.md` (gitignored): one line per trait/behavior, status
    `active` / `redundant-with-<skill>` / `dormant`, one-line reason.
 4. `decompose`/`orchestrate`/`delegate` consult this the same way they consult
    `COMPETENCY_GRAPH.yaml` (see `${CLAUDE_PLUGIN_ROOT}/reference/roster-management.md`): before

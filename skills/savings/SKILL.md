@@ -4,7 +4,7 @@ user-invocable: true
 argument-hint: ""
 ---
 
-**Language & standards.** Reply in the user's language; prompts, agent hand-offs and state files in English (`${CLAUDE_PLUGIN_ROOT}/reference/language.md`). Follow the project's standards where they exist (`${CLAUDE_PLUGIN_ROOT}/reference/standards.md`). Workers run on `haiku`/`sonnet` with `model:` set explicitly (`${CLAUDE_PLUGIN_ROOT}/reference/model-tiers.md`).
+**Rules.** Reply in the user's language. Kerrigan's state files live in the folder `${CLAUDE_PLUGIN_ROOT}/scripts/kerrigan-config-check.sh state_dir` prints.
 
 1. Run `${CLAUDE_PLUGIN_ROOT}/scripts/kerrigan-savings-report.sh` — it aggregates
    `TOKEN_SAVINGS_LOG.md` (appended automatically by `kerrigan-skeleton.sh`,

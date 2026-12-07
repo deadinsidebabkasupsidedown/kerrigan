@@ -6,12 +6,14 @@ argument-hint: ""
 
 First-run bootstrap: gathers the project's existing structure and relationships so every other
 command has real grounding instead of guessing on its first invocation. Never overwrites
-existing project files. Its map lives inside `${CLAUDE_PLUGIN_ROOT}`; the only files it creates
+existing project files. Its map lives in kerrigan's state folder (`<state>` below: the `state:` line of `kerrigan-init-check.sh`, normally `${CLAUDE_PLUGIN_ROOT}`); the only files it creates
 outside it (agents, missing config) are created after the user says yes.
 
 Every other command in this plugin (except `config` and `compat`) now gates on `init` having run —
 see `${CLAUDE_PLUGIN_ROOT}/reference/init-gate.md` — so this is the thing that should run first on
 a project that's never used this plugin before, not just a nice-to-have.
+
+**Rules.** Read `${CLAUDE_PLUGIN_ROOT}/reference/rules.md` once per session and follow it. `init` needs a human: under `autonomy: unattended` (`KERRIGAN_AUTONOMY`) print `KERRIGAN_BLOCKED: init needs a human` and stop.
 
 Language: reply in the user's language, work in English (`${CLAUDE_PLUGIN_ROOT}/reference/language.md`). Synthesis runs on `haiku` (`reference/model-tiers.md`); end the report with the review from `${CLAUDE_PLUGIN_ROOT}/reference/after-task.md`.
 
@@ -32,7 +34,7 @@ Language: reply in the user's language, work in English (`${CLAUDE_PLUGIN_ROOT}/
    clear backlog source, more than one file that could be "the roadmap", no check command) ask
    the user rather than letting the haiku pass guess. `AskUserQuestion` for ≤4 questions/≤4
    options, conversationally otherwise.
-4. Write `${CLAUDE_PLUGIN_ROOT}/PROJECT_MAP.yaml` (gitignored) as plain YAML:
+4. Write `<state>/PROJECT_MAP.yaml` (gitignored) as plain YAML:
    ```yaml
    mode: workspace            # single | workspace
    projects:
@@ -65,7 +67,7 @@ Language: reply in the user's language, work in English (`${CLAUDE_PLUGIN_ROOT}/
 7. **Plain or kanban start.** Ask once whether the user wants a plain start (kerrigan works on
    what it's asked, no backlog) or a kanban start (`BACKLOG.md` as the task pool), and record it
    via `/kerrigan:config` (`${CLAUDE_PLUGIN_ROOT}/reference/modes.md`). Only for kanban, offer to
-   scaffold `${CLAUDE_PLUGIN_ROOT}/BACKLOG.md` empty. Also record `code_index:` in the map (a code
+   scaffold `<state>/BACKLOG.md` empty. Also record `code_index:` in the map (a code
    index MCP server's name if one is configured in `.mcp.json`, else `none`); on a large repo with
    none, suggest one (`${CLAUDE_PLUGIN_ROOT}/reference/code-index.md`).
 8. Report tersely, in the user's language: mode, projects mapped, agents created, config filled,

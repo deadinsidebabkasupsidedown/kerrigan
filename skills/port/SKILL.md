@@ -4,7 +4,7 @@ user-invocable: true
 argument-hint: "<what is ported from where to where> | status | next"
 ---
 
-**Language & standards.** Reply in the user's language; prompts, agent hand-offs and state files in English (`${CLAUDE_PLUGIN_ROOT}/reference/language.md`). Follow the project's standards where they exist (`${CLAUDE_PLUGIN_ROOT}/reference/standards.md`). Workers run on `haiku`/`sonnet` with `model:` set explicitly (`${CLAUDE_PLUGIN_ROOT}/reference/model-tiers.md`). End every report with the short critical review from `${CLAUDE_PLUGIN_ROOT}/reference/after-task.md`.
+**Rules.** Read `${CLAUDE_PLUGIN_ROOT}/reference/rules.md` once per session and follow it: the user's language outside, English inside, the project's standards, an explicit worker `model:`, the state folder, unattended mode (never ask), and the after-task review.
 
 A port fails in two ways: nobody knows what has been moved, and moved code quietly behaves
 differently. This skill fixes both with one file, the **port registry**, and one rule: a module is
@@ -38,7 +38,8 @@ Run `kerrigan-port.sh status` or `kerrigan-port.sh ready 10` and print the resul
 ## Moving modules
 
 `/kerrigan:orchestrate port` (or this skill with `next`) takes the pool from
-`kerrigan-port.sh ready N`. For each module, the order is fixed:
+`kerrigan-port.sh ready N --claim <run id>` (marks them `in_progress` under a lock, so two runs
+never take the same module). For each module, the order is fixed:
 
 1. **Parity test first** (`status: spec`): a test that pins the old module's behavior (inputs →
    outputs, side effects, errors), runnable against the new module. Written by a `sonnet` worker.

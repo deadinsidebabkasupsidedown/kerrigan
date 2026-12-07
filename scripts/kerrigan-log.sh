@@ -17,7 +17,7 @@ fi
 
 kind="$1"; f1="$2"; f2="$3"; f3="$4"; f4="$5"
 . "$(dirname "$0")/_root.sh"
-state_dir="$KERRIGAN_HOME"
+state_dir="$KERRIGAN_STATE"
 ts="$(date '+%Y-%m-%d %H:%M')"
 
 case "$kind" in

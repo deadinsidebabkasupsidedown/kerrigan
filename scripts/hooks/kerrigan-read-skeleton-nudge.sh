@@ -3,7 +3,7 @@ set -euo pipefail
 
 # Opt-in PreToolUse hook for the "Read" tool — NOT wired up by a plain plugin
 # install. A project opts in explicitly via its own .claude/settings.json
-# (see ../../reference/hooks.md for the exact wiring and why this is opt-in
+# (see README.md "Hooks (opt-in" for the exact wiring and why this is opt-in
 # rather than forced on every install).
 #
 # What it does: when Read is about to pull a file in full (no offset/limit)

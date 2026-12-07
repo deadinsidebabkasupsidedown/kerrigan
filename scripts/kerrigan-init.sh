@@ -109,12 +109,12 @@ else
 fi
 
 echo "## standards source"
-std="$("$(dirname "$0")/kerrigan-config-check.sh" standards_path)"
+std="$("$KERRIGAN_HOME/scripts/kerrigan-config-check.sh" standards_path)"
 echo "standards_path: $std"
 
 echo
 echo "## existing kerrigan state files"
 for f in BACKLOG.md DELEGATE_LOG.md RESEARCH_LOG.md PROJECT_MAP.yaml ROLE_MATRIX.yaml TASK_MAP.yaml COMPETENCY_GRAPH.yaml SKILL_TRAITS.md ROUTINES.md KERRIGAN_CONFIG.yaml; do
-  [[ -f "$KERRIGAN_HOME/$f" ]] && echo "$f (exists)"
+  [[ -f "$KERRIGAN_STATE/$f" ]] && echo "$f (exists)"
 done
 exit 0

@@ -12,23 +12,26 @@ set -euo pipefail
 #   kerrigan-roles.sh index                 rebuild ROLES_INDEX.tsv (auto-run by match when stale)
 #   kerrigan-roles.sh match "<task>" [N]    top N candidates (default 12)
 #   kerrigan-roles.sh show <name>           print one role's file path
+#   kerrigan-roles.sh install <name>        copy a catalog role into .claude/agents/ so it runs
+#                                           as a real agent type (its tools: enforced) from the
+#                                           next session on
 #   kerrigan-roles.sh count                 roles per source folder
 #
 # Sources, all scanned: roles_path from KERRIGAN_CONFIG.yaml (any number of
-# folders, colon-separated), ${KERRIGAN_HOME}/roles/, .claude/agents/ and, in a
+# folders, colon-separated), ${KERRIGAN_STATE}/roles/, .claude/agents/ and, in a
 # workspace, */.claude/agents/. A role file is an agent file: frontmatter with
 # name, description, optional tags, model, tools; body = system prompt.
 
 here="$(cd "$(dirname "$0")" && pwd)"
 . "$here/_root.sh"
 cmd="${1:-match}"; shift || true
-index="$KERRIGAN_HOME/ROLES_INDEX.tsv"
+index="$KERRIGAN_STATE/ROLES_INDEX.tsv"
 extra="$("$here/kerrigan-config-check.sh" roles_path)"
 [[ "$extra" == unset* ]] && extra=""
 
 command -v python3 >/dev/null || { echo "kerrigan-roles: python3 is required" >&2; exit 1; }
 
-python3 -I - "$cmd" "$index" "$KERRIGAN_HOME/roles" "$extra" "$@" <<'PY'
+python3 -I - "$cmd" "$index" "$KERRIGAN_STATE/roles" "$extra" "$@" <<'PY'
 import sys, os, glob, re, math
 cmd, index, home_roles, extra, *args = sys.argv[1:]
 srcs = [p for p in extra.split(":") if p] + [home_roles, ".claude/agents"] + glob.glob("*/.claude/agents")
@@ -75,6 +78,17 @@ elif cmd == "count":
 elif cmd == "show":
     for r in load():
         if r[0] == args[0]: print(r[5]); break
+    else: sys.exit(f"no role named {args[0]}")
+elif cmd == "install":
+    import shutil
+    for r in load():
+        if r[0] == args[0]:
+            dst = os.path.join(".claude", "agents", r[0] + ".md")
+            if os.path.abspath(r[5]) == os.path.abspath(dst) or os.path.exists(dst):
+                print(f"{dst} already exists"); break
+            os.makedirs(os.path.dirname(dst), exist_ok=True); shutil.copyfile(r[5], dst)
+            print(f"installed {dst}: subagent_type {r[0]} from the next session, with its own model and tools")
+            break
     else: sys.exit(f"no role named {args[0]}")
 elif cmd == "match":
     q = toks(args[0] if args else ""); n = int(args[1]) if len(args) > 1 else 12

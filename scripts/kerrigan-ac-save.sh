@@ -16,7 +16,7 @@ set -euo pipefail
 #     content, never hand-formats the index line or does the date math.
 
 . "$(dirname "$0")/_root.sh"
-state_dir="$KERRIGAN_HOME"
+state_dir="$KERRIGAN_STATE"
 index="$state_dir/AC_INDEX.md"
 ac_dir="$state_dir/ac"
 today="$(date +%Y-%m-%d)"
