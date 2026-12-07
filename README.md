@@ -12,7 +12,7 @@ projects that use it, rather than something hand-copied into one project's `.cla
 
 Open Claude Code in the project and write what you want, in any language:
 
-> добавь экспорт заказов в CSV, покрой тестами, запушь и открой PR
+> add a CSV export for orders, cover it with tests, push and open a PR
 
 `/kerrigan:go` picks it up (its description routes plain requests to it; `init` can also add a
 two-line note to `CLAUDE.md`). In that one session it:
@@ -28,11 +28,11 @@ two-line note to `CLAUDE.md`). In that one session it:
 
 **What it may do with git** is up to you. The standing level is `git_permissions` in the config
 (`commit` on its own branches by default; `push`, `pr`, `merge`, or `none`). To allow more for
-one job, just say it in the request: "запушь", "открой PR", "смержи, когда тесты зелёные". That
+one job, just say it in the request: "push it", "open a PR", "merge when the tests are green". That
 grant lasts for that job only. It never force-pushes, never commits to your branch directly, and
 never merges a red or unchecked result.
 
-"продолжай" resumes an unfinished run from its journal. For runs with nobody at the keyboard
+"continue" resumes an unfinished run from its journal. For runs with nobody at the keyboard
 (CI, cron), see [Autonomous runs](#autonomous-runs).
 
 ## What it does
