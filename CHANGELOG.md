@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.9.1 — 2026-12-07
+
+- **Marketplace.** `.claude-plugin/marketplace.json`: install with
+  `/plugin marketplace add deadinsidebabkasupsidedown/kerrigan` and
+  `/plugin install kerrigan@kerrigan`; update with `/plugin update`. README install/update rewritten.
+- README is English only.
+
+
 ## 1.9.0 — 2026-12-07
 
 Just ask: kerrigan does the rest in the same session.

@@ -114,22 +114,29 @@ files are the territory. Standing rules that apply across every command live in 
 
 ## Install
 
-```bash
-git clone git@github.com:deadinsidebabkasupsidedown/kerrigan.git /path/to/your-project/.claude/skills/kerrigan
+From the marketplace in this repository (once per machine; available in every project):
+
+```
+/plugin marketplace add deadinsidebabkasupsidedown/kerrigan
+/plugin install kerrigan@kerrigan
 ```
 
-Claude Code auto-detects the `.claude-plugin/plugin.json` manifest inside that checkout and loads
-it as a plugin (`kerrigan@skills-dir`) on the next session — no `/plugin install` step needed, and
-nothing to register in a marketplace for local/team use. Run `/reload-plugins` to pick it up
-without restarting if Claude Code is already running.
+or from a shell: `claude plugin marketplace add deadinsidebabkasupsidedown/kerrigan && claude
+plugin install kerrigan@kerrigan`. Add `--scope project` to the install to share it with your
+team through `.claude/settings.json`. Then, in each project, run `/kerrigan:init` once. State
+files live in `<project>/.claude/kerrigan/`, which ignores itself in git.
 
-Then run `/kerrigan:init` from inside that project, or create the state files by hand (empty is
-fine — every command that reads one handles "doesn't exist yet" gracefully):
+Alternative, one project only: clone it into the project and Claude Code loads it as a
+skills-directory plugin (`kerrigan@skills-dir`) after you trust the folder (`/reload-plugins` if
+Claude Code is already running). State files then live in the clone.
 
 ```bash
-cd /path/to/your-project/.claude/skills/kerrigan
-touch BACKLOG.md DELEGATE_LOG.md RESEARCH_LOG.md
+git clone https://github.com/deadinsidebabkasupsidedown/kerrigan.git .claude/skills/kerrigan
+echo ".claude/skills/kerrigan/" >> .gitignore
 ```
+
+Measured with `claude plugin details kerrigan@kerrigan`: ~1.8k tokens always on (the 25 skill
+descriptions), 0.3k–3k more when a skill runs.
 
 ## Standards, workspaces and language
 
@@ -189,15 +196,11 @@ single-skill-at-root layout would have produced.
 
 ## Update
 
-```bash
-.claude/skills/kerrigan/scripts/update.sh
-```
+Marketplace install: `/plugin marketplace update kerrigan`, then `/plugin update kerrigan@kerrigan`
+(or `claude plugin marketplace update kerrigan && claude plugin update kerrigan@kerrigan`).
 
-This runs a real `git pull --ff-only` against whatever remote the installed copy was cloned from
-— the credential-free equivalent of `npx impeccable update`. A real npm-published `npx kerrigan
-update`, or distribution through a proper `/plugin marketplace add` + `/plugin update` flow, would
-need a published package/marketplace entry and isn't set up (yet) — the manifest added in 1.0.0 is
-what makes either of those viable later without a further restructuring.
+Clone install: `.claude/skills/kerrigan/scripts/update.sh` (a `git pull --ff-only` of the clone;
+state files are untracked and never touched).
 
 ## jcode support
 

@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
+  "name": "kerrigan",
+  "owner": {
+    "name": "deadinsidebabkasupsidedown"
+  },
+  "metadata": {
+    "description": "Kerrigan: plain-language requests taken to done by a swarm of haiku/sonnet agents, with checks and git delivery as far as you allow."
+  },
+  "plugins": [
+    {
+      "name": "kerrigan",
+      "source": "./",
+      "description": "Plain-language requests taken to done: plan, parallel agents, checks, retries, and commit/push/PR/merge as far as you allow.",
+      "version": "1.9.1",
+      "homepage": "https://github.com/deadinsidebabkasupsidedown/kerrigan"
+    }
+  ]
+}
